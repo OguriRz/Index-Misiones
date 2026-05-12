@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>THE INDEX // PROXY TERMINAL V.FINAL_AUDIO</title>
+
+<style>
+/* ============================ */
+/* ESTÉTICA DE TERMINAL INDEX */
+/* ============================ */
+@font-face {
+    font-family: "CP Company Flash Medium";
+    src: url("https://nyos.dev/font/CPCompanyFlash-Medium.otf") format("opentype");
+}
+
+body {
+    margin: 0;
+    font-family: "CP Company Flash Medium", monospace;
+    background: #050508;
+    color: #a0bacc;
+    overflow-x: hidden;
+}
+
+.screen-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: url('https://grainy-gradients.vercel.app/noise.svg');
+    opacity: 0.05;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+body::before {
+    content: " ";
+    display: block;
+    position: fixed;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%);
+    z-index: 1000;
+    background-size: 100% 4px;
+    pointer-events: none;
+    animation: scanline 10s linear infinite;
+}
+
+@keyframes scanline {
+    from { background-position: 0 0; }
+    to { background-position: 0 100%; }
+}
+
+header {
+    text-align: center;
+    padding: 60px 20px;
+    background: #080a0f;
+    border-bottom: 1px solid rgba(160, 186, 204, 0.2);
+}
+
+.index-logo {
+    width: 70px;
+    filter: drop-shadow(0 0 10px rgba(160, 186, 204, 0.5));
+    margin-bottom: 20px;
+}
+
+h1 { 
+    margin: 0; 
+    font-size: 32px; 
+    letter-spacing: 15px; 
+    color: #f2f4f7;
+    font-family: "CP Company Flash Medium", sans-serif;
+}
+
+.sub-header {
+    font-size: 10px;
+    letter-spacing: 5px;
+    opacity: 0.5;
+    margin-top: 15px;
+}
+
+.container { max-width: 1200px; margin: 40px auto; padding: 20px; position: relative; z-index: 10; }
+
+.nivel-section { margin-bottom: 100px; }
+
+.nivel-header {
+    font-size: 20px; 
+    letter-spacing: 8px;
+    border-bottom: 1px solid rgba(160, 186, 204, 0.3);
+    padding-bottom: 10px; 
+    margin-bottom: 30px;
+}
+
+.misiones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 25px;
+}
+
+.mision-card {
+    background: rgba(10, 12, 18, 0.9);
+    border: 1px solid rgba(160, 186, 204, 0.1);
+    padding: 25px;
+    position: relative;
+    transition: 0.2s;
+    border-left: 4px solid #3d4a5c;
+}
+
+.mision-card:hover {
+    background: rgba(15, 20, 30, 1);
+    box-shadow: 0 0 15px rgba(78, 205, 196, 0.1);
+}
+
+/* COLORES POR RANGO */
+.card-RUMOR { border-left-color: #5c8fb3; }
+.card-MITO { border-left-color: #5cb3a0; }
+.card-LEYENDA { border-left-color: #b3a05c; }
+.card-PLAGA { border-left-color: #b3735c; }
+.card-PESADILLA { border-left-color: #ff7e33; }
+.card-ESTRELLA { 
+    border-left-color: #ff3333; 
+    animation: danger-pulse 1.5s infinite;
+}
+
+@keyframes danger-pulse {
+    0%, 100% { border-left-color: #ff3333; box-shadow: 0 0 5px rgba(255,0,0,0.2); }
+    50% { border-left-color: #660000; box-shadow: 0 0 0px transparent; }
+}
+
+.mision-id { font-size: 10px; color: #4ecdc4; margin-bottom: 15px; opacity: 0.7; }
+.mision-titulo { font-size: 16px; color: #f2f4f7; margin-bottom: 15px; min-height: 40px; }
+.mision-desc { font-size: 12px; line-height: 1.6; color: #8da1b0; min-height: 80px; }
+
+.recompensa {
+    margin-top: 20px;
+    font-size: 13px;
+    color: #f5d6b0;
+    font-weight: bold;
+    display: none; 
+    border-top: 1px dashed rgba(245, 214, 176, 0.3);
+    padding-top: 10px;
+}
+
+.warning-text {
+    font-size: 8px; color: #7a3030; letter-spacing: 1px;
+    margin-top: 15px; display: block; opacity: 0.5;
+}
+
+.decode-btn {
+    width: 100%; background: transparent;
+    border: 1px solid rgba(160, 186, 204, 0.3);
+    color: #f2f4f7; font-family: "CP Company Flash Medium", sans-serif;
+    font-size: 10px; padding: 10px; cursor: pointer; margin-top: 15px;
+    letter-spacing: 2px;
+}
+
+.decode-btn:hover:not(:disabled) { background: #f2f4f7; color: #050508; }
+.decode-btn:disabled { opacity: 0.2; cursor: not-allowed; }
+
+@keyframes globalGlitch {
+    0% { transform: translate(0); }
+    50% { transform: translate(-2px, 1px) skewX(2deg); filter: hue-rotate(90deg); }
+    100% { transform: translate(0); }
+}
+.system-glitch { animation: globalGlitch 0.15s infinite; }
+
+</style>
+</head>
+<body>
+
+<div class="screen-overlay"></div>
+
+<!-- CONTENEDOR OCULTO PARA EL AUDIO -->
+<div id="audio-container" style="position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none;"></div>
+
+<header>
+    <img src="https://limbuscompany.wiki.gg/images/The_Index_Logo.png" class="index-logo">
+    <h1>THE INDEX</h1>
+    <div class="sub-header">PROXY MISSIONS WEAVER // PRESCRIPTS_SYSTEM</div>
+</header>
+
+<div class="container" id="main-container"></div>
+
+<script>
+const dbMisiones = {
+    "RUMOR": [
+        { titulo: "Heroe En La Ciudad", paga: "85.000", desc: "Elimina a Todos Los Fixers De La Oficina Yun Solo Con Tus Puños // Locacion K Corp // Callejuelas " },
+        { titulo: "Ofrenda Callejera", paga: "20.000", desc: "Entrega una ración de comida intacta a la tercera rata que veas en la calle, luego encargate de presumirselo a la cuarta rata que veas." },
+        { titulo: "Reflejo Odioso", paga: "25.800", desc: "Destruye 100 espejos en el Nido de N corp." },
+        { titulo: "Falsos Fixers", paga: "100,000", desc: "Elimina a Todos Los Fixers De La Oficina Hook // Locacion S Corp // Callejuelas " }
+    ],
+    "MITO URBANO": [
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." }
+    ],
+    "LEYENDA URBANA": [
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso" },
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." }
+    ],
+    "PLAGA URBANA": [
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." }
+    ],
+    "PESADILLA URBANA": [
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." }
+    ],
+    "ESTRELLA DE LA CIUDAD": [
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." }
+    ]
+};
+
+function generarTablero() {
+    const container = document.getElementById('main-container');
+    for (const [nivel, misiones] of Object.entries(dbMisiones)) {
+        const classNivel = nivel.split(' ')[0];
+        const section = document.createElement('section');
+        section.className = 'nivel-section';
+        section.innerHTML = `
+            <div class="nivel-header">CLASE: ${nivel}</div>
+            <div class="misiones-grid">
+                ${misiones.map((m, i) => `
+                    <div class="mision-card card-${classNivel}" id="card-${classNivel}-${i}" onmouseenter="scrambleID(this)">
+                        <div class="mision-id">NODE_ID: <span class="id-val">----</span></div>
+                        <div class="mision-titulo" id="title-${classNivel}-${i}">[ ENCRIPTADO ]</div>
+                        <div class="mision-desc" id="desc-${classNivel}-${i}"></div>
+                        <div class="recompensa" id="paga-${classNivel}-${i}">RECOMPENSA: ${m.paga} AHNS</div>
+                        <span class="warning-text">LA PENALIZACION POR INCUMPLIMIETO SE PAGARA CON MUERTE</span>
+                        <button class="decode-btn" onclick="descifrar('${classNivel}', ${i}, this)">DESCIFRAR PRECEPTO</button>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+        container.appendChild(section);
+    }
+}
+
+function scrambleID(card) {
+    const idEl = card.querySelector('.id-val');
+    let count = 0;
+    const interval = setInterval(() => {
+        idEl.innerText = Math.floor(Math.random() * 8999) + 1000;
+        if (count++ > 8) clearInterval(interval);
+    }, 50);
+}
+
+function typeWriter(elemento, texto, callback) {
+    let i = 0;
+    const interval = setInterval(() => {
+        elemento.innerHTML += texto.charAt(i);
+        i++;
+        if (i >= texto.length) {
+            clearInterval(interval);
+            if (callback) callback();
+        }
+    }, 40);
+}
+
+function descifrar(nivel, index, btn) {
+    const currentCard = document.getElementById(`card-${nivel}-${index}`);
+    const allCards = document.querySelectorAll('.mision-card');
+    const allButtons = document.querySelectorAll('.decode-btn');
+    const titleEl = document.getElementById(`title-${nivel}-${index}`);
+    const descEl = document.getElementById(`desc-${nivel}-${index}`);
+    const pagaEl = document.getElementById(`paga-${nivel}-${index}`);
+    const fullNivelKey = Object.keys(dbMisiones).find(k => k.startsWith(nivel));
+    const mData = dbMisiones[fullNivelKey][index];
+
+    // DISPARAR AUDIO DE YOUTUBE (Presage)
+    const audioContainer = document.getElementById('audio-container');
+    audioContainer.innerHTML = `<iframe width="1" height="1" src="https://www.youtube.com/embed/FZLAJHu3gPc?autoplay=1" frameborder="0" allow="autoplay"></iframe>`;
+
+    // BLOQUEO GLOBAL
+    allButtons.forEach(b => {
+        b.disabled = true;
+        if (b !== btn) b.innerText = "CUMPLE LA VOLUNTAD DE LA CIUDAD";
+    });
+
+    btn.innerText = "DESENCRIPTANDO...";
+    allCards.forEach(card => { if(card !== currentCard) card.classList.add('system-glitch'); });
+
+    let iterations = 0;
+    const chars = "¡!¿?0123456789$#@&*";
+    const interval = setInterval(() => {
+        titleEl.innerText = titleEl.innerText.split("").map(() => chars[Math.floor(Math.random() * chars.length)]).join("");
+        if (iterations >= 25) {
+            clearInterval(interval);
+            allCards.forEach(card => card.classList.remove('system-glitch'));
+            titleEl.innerText = mData.titulo;
+            titleEl.style.color = "#4ecdc4";
+            
+            typeWriter(descEl, mData.desc, () => {
+                pagaEl.style.display = "block";
+                btn.innerText = "CUMPLE LA VOLUNTAD DE LA CIUDAD";
+                
+                // COOLDOWN INVISIBLE DE 5 MINUTOS
+                setTimeout(() => {
+                    allButtons.forEach(b => {
+                        b.disabled = false;
+                        b.innerText = "DESCIFRAR PRECEPTO";
+                    });
+                    audioContainer.innerHTML = ""; // Limpiar audio al terminar
+                }, 300000); 
+            });
+        }
+        iterations++;
+    }, 60);
+}
+
+window.onload = generarTablero;
+</script>
+
+</body>
+</html>
+
+

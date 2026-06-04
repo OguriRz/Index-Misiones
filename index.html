@@ -2,322 +2,2516 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>THE INDEX // PROXY TERMINAL V.FINAL_AUDIO</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE INDEX // PROXY TERMINAL V.PRECEPTO_SYSTEM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&display=swap">
 <style>
-/* ============================ */
-/* ESTÉTICA DE TERMINAL INDEX */
-/* ============================ */
-@font-face {
-    font-family: "CP Company Flash Medium";
-    src: url("https://nyos.dev/font/CPCompanyFlash-Medium.otf") format("opentype");
+/* ============================================== */
+/* ROOT VARIABLES — BLUE/COLD TERMINAL AESTHETIC  */
+/* ============================================== */
+:root {
+  --bg-primary: #050508;
+  --bg-secondary: #080a0f;
+  --bg-card: rgba(10, 12, 18, 0.92);
+  --accent: #4ecdc4;
+  --accent-dim: rgba(78, 205, 196, 0.3);
+  --accent-glow: rgba(78, 205, 196, 0.1);
+  --text-primary: #f2f4f7;
+  --text-secondary: #a0bacc;
+  --text-muted: rgba(160, 186, 204, 0.5);
+  --border-color: rgba(160, 186, 204, 0.1);
+  --border-hover: rgba(160, 186, 204, 0.25);
+  --crimson: #7a3030;
+  --crimson-glow: rgba(122, 48, 48, 0.2);
+  --font-display: 'CP Company Flash Medium', 'Cormorant Garamond', 'Trajan Pro', 'Palatino Linotype', serif;
+  --font-terminal: 'CP Company Flash Medium', 'Courier New', 'Lucida Console', monospace;
+  --font-body: 'Georgia', 'Palatino Linotype', 'Times New Roman', serif;
 }
+
+/* ============================================== */
+/* FONT LOADING                                   */
+/* ============================================== */
+@font-face {
+  font-family: 'CP Company Flash Medium';
+  src: url('https://nyos.dev/font/CPCompanyFlash-Medium.otf') format('opentype');
+}
+
+/* ============================================== */
+/* RESET & BASE                                   */
+/* ============================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
 
 body {
-    margin: 0;
-    font-family: "CP Company Flash Medium", monospace;
-    background: #050508;
-    color: #a0bacc;
-    overflow-x: hidden;
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  overflow-x: hidden;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(5, 5, 8, 1) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 50%, rgba(5, 5, 8, 1) 0%, transparent 50%),
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(78, 205, 196, 0.015) 2px, rgba(78, 205, 196, 0.015) 4px);
 }
 
+/* ============================================== */
+/* SCREEN OVERLAYS                                */
+/* ============================================== */
 .screen-overlay {
-    position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: url('https://grainy-gradients.vercel.app/noise.svg');
-    opacity: 0.05;
-    pointer-events: none;
-    z-index: 9999;
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: url('https://grainy-gradients.vercel.app/noise.svg');
+  opacity: 0.04; pointer-events: none; z-index: 9999; mix-blend-mode: overlay;
 }
 
-body::before {
-    content: " ";
-    display: block;
-    position: fixed;
-    top: 0; left: 0; bottom: 0; right: 0;
-    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%);
-    z-index: 1000;
-    background-size: 100% 4px;
-    pointer-events: none;
-    animation: scanline 10s linear infinite;
+/* Static overlay — subtle analog interference */
+.static-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 9996;
+  background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="n"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23n)" opacity="0.03"/%3E%3C/svg%3E');
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.static-overlay.active {
+  opacity: 1;
+}
+
+.scanlines {
+  position: fixed; top: 0; left: 0; bottom: 0; right: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.12) 50%);
+  background-size: 100% 4px; pointer-events: none; z-index: 9998;
+  animation: scanline 8s linear infinite;
 }
 
 @keyframes scanline {
-    from { background-position: 0 0; }
-    to { background-position: 0 100%; }
+  from { background-position: 0 0; }
+  to { background-position: 0 100%; }
 }
 
+.vignette {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.6) 100%);
+  pointer-events: none; z-index: 9997;
+}
+
+/* ============================================== */
+/* AMBIENT PARTICLES                              */
+/* ============================================== */
+#particle-canvas {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 1;
+}
+
+/* ============================================== */
+/* DIVIDERS                                       */
+/* ============================================== */
+.divider {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin: 20px 0; opacity: 0.4;
+}
+.divider::before, .divider::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--text-secondary), transparent);
+}
+.divider .diamond {
+  width: 6px; height: 6px; background: var(--text-secondary);
+  transform: rotate(45deg); opacity: 0.5;
+}
+
+/* ============================================== */
+/* CORNER ORNAMENTS — applied to safe elements     */
+/* Uses ::after only to avoid ::before conflicts   */
+/* ============================================== */
+.corner-frame {
+  position: relative;
+}
+.corner-frame::after {
+  content: '┘'; position: absolute; bottom: -1px; right: -1px;
+  font-family: monospace; font-size: 10px; color: var(--text-muted); opacity: 0.18;
+  pointer-events: none;
+}
+
+/* ============================================== */
+/* SYSTEM MESSAGE BAR                             */
+/* ============================================== */
+.sys-msg {
+  text-align: center; padding: 8px 12px;
+  font-family: var(--font-terminal); font-size: 8px; letter-spacing: 3px;
+  color: var(--text-muted); opacity: 0.5;
+  background: rgba(8, 10, 15, 0.5);
+  border-bottom: 1px solid var(--border-color);
+  text-transform: uppercase;
+  position: relative; z-index: 10;
+  overflow: hidden; white-space: nowrap;
+}
+.sys-msg span {
+  animation: sys-scroll 30s linear infinite;
+  display: inline-block;
+}
+@keyframes sys-scroll {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+
+/* ============================================== */
+/* HEADER                                         */
+/* ============================================== */
 header {
-    text-align: center;
-    padding: 60px 20px;
-    background: #080a0f;
-    border-bottom: 1px solid rgba(160, 186, 204, 0.2);
+  position: relative; text-align: center; padding: 45px 20px 25px;
+  background: linear-gradient(180deg, rgba(8, 10, 15, 1) 0%, rgba(5, 5, 8, 1) 100%);
+  border-bottom: 1px solid var(--border-color); z-index: 10;
+}
+header::after {
+  content: ''; position: absolute; bottom: -2px; left: 10%; right: 10%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(160, 186, 204, 0.3), transparent);
 }
 
-.index-logo {
-    width: 70px;
-    filter: drop-shadow(0 0 10px rgba(160, 186, 204, 0.5));
-    margin-bottom: 20px;
+.index-emblem {
+  width: 68px; height: auto; margin: 0 auto 18px; display: block;
+  filter: drop-shadow(0 0 20px rgba(78, 205, 196, 0.2)) brightness(1);
+  animation: emblem-soft 4s ease-in-out infinite;
+  cursor: pointer;
+  transition: filter 0.3s;
+}
+.index-emblem:hover {
+  filter: drop-shadow(0 0 30px rgba(78, 205, 196, 0.4)) brightness(1.1);
+}
+@keyframes emblem-soft {
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(78, 205, 196, 0.1)) brightness(1); }
+  50% { filter: drop-shadow(0 0 25px rgba(78, 205, 196, 0.25)) brightness(1.08); }
 }
 
-h1 { 
-    margin: 0; 
-    font-size: 32px; 
-    letter-spacing: 15px; 
-    color: #f2f4f7;
-    font-family: "CP Company Flash Medium", sans-serif;
+h1 {
+  margin: 0; font-family: var(--font-display); font-size: 34px;
+  letter-spacing: 18px; color: var(--text-primary); text-transform: uppercase;
+  text-shadow: 0 0 20px rgba(160, 186, 204, 0.15); font-weight: 400;
 }
 
 .sub-header {
-    font-size: 10px;
-    letter-spacing: 5px;
-    opacity: 0.5;
-    margin-top: 15px;
+  font-family: var(--font-terminal); font-size: 8px; letter-spacing: 5px;
+  color: var(--text-muted); margin-top: 10px; text-transform: uppercase;
 }
 
-.container { max-width: 1200px; margin: 40px auto; padding: 20px; position: relative; z-index: 10; }
+.header-quote {
+  font-family: var(--font-body); font-size: 11px; font-style: italic;
+  color: var(--text-muted); margin-top: 14px; letter-spacing: 2px; opacity: 0.5;
+}
 
-.nivel-section { margin-bottom: 100px; }
+/* ============================================== */
+/* TAB NAVIGATION                                 */
+/* ============================================== */
+.tab-nav {
+  display: flex; justify-content: center; gap: 0;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  position: sticky; top: 0; z-index: 100; padding: 0;
+}
+.tab-btn {
+  background: transparent; border: none; color: var(--text-muted);
+  font-family: var(--font-display); font-size: 11px; letter-spacing: 4px;
+  padding: 18px 32px; cursor: pointer; text-transform: uppercase;
+  position: relative; transition: all 0.4s ease;
+}
+.tab-btn::after {
+  content: ''; position: absolute; bottom: 0; left: 50%;
+  transform: translateX(-50%); width: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  transition: width 0.4s ease;
+}
+.tab-btn:hover { color: var(--text-primary); background: rgba(78, 205, 196, 0.03); }
+.tab-btn:hover::after { width: 60%; }
+.tab-btn.active { color: var(--text-primary); }
+.tab-btn.active::after { width: 80%; box-shadow: 0 0 10px var(--accent-dim); }
 
+/* ============================================== */
+/* MAIN CONTAINER                                 */
+/* ============================================== */
+.container {
+  max-width: 1200px; margin: 0 auto; padding: 20px; position: relative; z-index: 10;
+}
+.tab-content { display: none; animation: tab-fade-in 0.6s ease; }
+.tab-content.active { display: block; }
+@keyframes tab-fade-in {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================== */
+/* MISSION BOARD                                  */
+/* ============================================== */
+.nivel-section { margin-bottom: 80px; position: relative; }
+.nivel-section::before {
+  content: ''; position: absolute; top: -30px; left: 50%;
+  transform: translateX(-50%); width: 40%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(160, 186, 204, 0.15), transparent);
+}
 .nivel-header {
-    font-size: 20px; 
-    letter-spacing: 8px;
-    border-bottom: 1px solid rgba(160, 186, 204, 0.3);
-    padding-bottom: 10px; 
-    margin-bottom: 30px;
+  font-family: var(--font-display); font-size: 18px; letter-spacing: 10px;
+  color: var(--text-secondary); border-bottom: 1px solid var(--border-color);
+  padding-bottom: 12px; margin-bottom: 30px; text-transform: uppercase;
+  display: flex; align-items: center; gap: 15px;
 }
+.nivel-header .rank-symbol { font-size: 16px; opacity: 0.4; color: var(--accent); }
 
 .misiones-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 25px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 25px;
 }
 
 .mision-card {
-    background: rgba(10, 12, 18, 0.9);
-    border: 1px solid rgba(160, 186, 204, 0.1);
-    padding: 25px;
-    position: relative;
-    transition: 0.2s;
-    border-left: 4px solid #3d4a5c;
+  background: var(--bg-card); border: 1px solid var(--border-color);
+  padding: 28px; position: relative;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  border-left: 4px solid #3d4a5c; cursor: default;
+  animation: card-enter 0.6s ease backwards; overflow: hidden;
 }
-
+.mision-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(135deg, rgba(78, 205, 196, 0.015) 0%, transparent 50%);
+  pointer-events: none;
+}
+.mision-card::after {
+  content: ''; position: absolute; top: -1px; left: -1px; right: -1px; bottom: -1px;
+  border: 1px solid transparent; transition: all 0.4s ease; pointer-events: none;
+}
 .mision-card:hover {
-    background: rgba(15, 20, 30, 1);
-    box-shadow: 0 0 15px rgba(78, 205, 196, 0.1);
+  border-color: rgba(78, 205, 196, 0.15); background: rgba(15, 20, 30, 1);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), 0 0 20px var(--accent-glow);
+}
+.mision-card:hover::after {
+  border-image: linear-gradient(135deg, rgba(78, 205, 196, 0.2), transparent 50%, rgba(78, 205, 196, 0.08)) 1;
 }
 
-/* COLORES POR RANGO */
+@keyframes card-enter {
+  from { opacity: 0; transform: translateY(20px); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+.mision-card:nth-child(1) { animation-delay: 0.05s; }
+.mision-card:nth-child(2) { animation-delay: 0.15s; }
+.mision-card:nth-child(3) { animation-delay: 0.25s; }
+.mision-card:nth-child(4) { animation-delay: 0.35s; }
+
+/* Rank colors */
 .card-RUMOR { border-left-color: #5c8fb3; }
+.card-RUMOR .mision-id { color: #5c8fb3; }
 .card-MITO { border-left-color: #5cb3a0; }
+.card-MITO .mision-id { color: #5cb3a0; }
 .card-LEYENDA { border-left-color: #b3a05c; }
+.card-LEYENDA .mision-id { color: #b3a05c; }
 .card-PLAGA { border-left-color: #b3735c; }
+.card-PLAGA .mision-id { color: #b3735c; }
 .card-PESADILLA { border-left-color: #ff7e33; }
-.card-ESTRELLA { 
-    border-left-color: #ff3333; 
-    animation: danger-pulse 1.5s infinite;
+.card-PESADILLA .mision-id { color: #ff7e33; }
+.card-ESTRELLA {
+  border-left-color: #ff3333; animation: star-pulse 2s ease-in-out infinite;
+}
+.card-ESTRELLA .mision-id { color: #ff3333; }
+@keyframes star-pulse {
+  0%, 100% { border-left-color: #ff3333; box-shadow: 0 0 10px rgba(255, 0, 0, 0.15); }
+  50% { border-left-color: #660000; box-shadow: 0 0 0px transparent; }
 }
 
-@keyframes danger-pulse {
-    0%, 100% { border-left-color: #ff3333; box-shadow: 0 0 5px rgba(255,0,0,0.2); }
-    50% { border-left-color: #660000; box-shadow: 0 0 0px transparent; }
+.mision-id {
+  font-family: var(--font-terminal); font-size: 10px; margin-bottom: 15px;
+  letter-spacing: 2px; opacity: 0.7; display: flex; align-items: center; gap: 8px;
+}
+.mision-id .id-prefix { color: var(--text-muted); }
+
+.mision-titulo {
+  font-family: var(--font-display); font-size: 17px; color: var(--text-primary);
+  margin-bottom: 15px; min-height: 44px; letter-spacing: 1px;
+  line-height: 1.3; transition: color 0.5s ease;
 }
 
-.mision-id { font-size: 10px; color: #4ecdc4; margin-bottom: 15px; opacity: 0.7; }
-.mision-titulo { font-size: 16px; color: #f2f4f7; margin-bottom: 15px; min-height: 40px; }
-.mision-desc { font-size: 12px; line-height: 1.6; color: #8da1b0; min-height: 80px; }
+.mision-desc {
+  font-family: var(--font-body); font-size: 12px; line-height: 1.7;
+  color: var(--text-secondary); min-height: 80px; letter-spacing: 0.3px;
+}
 
 .recompensa {
-    margin-top: 20px;
-    font-size: 13px;
-    color: #f5d6b0;
-    font-weight: bold;
-    display: none; 
-    border-top: 1px dashed rgba(245, 214, 176, 0.3);
-    padding-top: 10px;
+  margin-top: 20px; font-family: var(--font-display); font-size: 14px;
+  color: var(--accent); display: none;
+  border-top: 1px dashed rgba(78, 205, 196, 0.25); padding-top: 14px;
+  letter-spacing: 2px; align-items: center; gap: 10px;
 }
+.recompensa .coin-icon { font-size: 16px; }
+.recompensa.visible { display: flex; }
 
 .warning-text {
-    font-size: 8px; color: #7a3030; letter-spacing: 1px;
-    margin-top: 15px; display: block; opacity: 0.5;
+  font-family: var(--font-terminal); font-size: 7px; color: var(--crimson);
+  letter-spacing: 1.5px; margin-top: 14px; display: block; opacity: 0.5; text-transform: uppercase;
 }
 
+/* Decode button */
 .decode-btn {
-    width: 100%; background: transparent;
-    border: 1px solid rgba(160, 186, 204, 0.3);
-    color: #f2f4f7; font-family: "CP Company Flash Medium", sans-serif;
-    font-size: 10px; padding: 10px; cursor: pointer; margin-top: 15px;
-    letter-spacing: 2px;
+  width: 100%; background: transparent; border: 1px solid var(--border-color);
+  color: var(--text-secondary); font-family: var(--font-terminal); font-size: 10px;
+  padding: 12px; cursor: pointer; margin-top: 18px; letter-spacing: 3px;
+  text-transform: uppercase; transition: all 0.3s ease; position: relative; overflow: hidden;
+}
+.decode-btn::before {
+  content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(160, 186, 204, 0.08), transparent);
+  transition: left 0.5s ease;
+}
+.decode-btn:hover:not(:disabled)::before { left: 100%; }
+.decode-btn:hover:not(:disabled) {
+  background: var(--text-primary); border-color: var(--text-primary);
+  box-shadow: 0 0 15px rgba(160, 186, 204, 0.1); color: var(--bg-primary);
+}
+.decode-btn:disabled { opacity: 0.2; cursor: not-allowed; border-color: var(--border-color); }
+
+/* ============================================== */
+/* GLITCH EFFECT                                  */
+/* ============================================== */
+@keyframes system-glitch {
+  0% { transform: translate(0); filter: none; }
+  10% { transform: translate(-3px, 1px) skewX(1deg); filter: hue-rotate(30deg) brightness(1.2); }
+  20% { transform: translate(2px, -1px) skewX(-0.5deg); }
+  30% { transform: translate(-1px, 2px) skewX(0.8deg); filter: hue-rotate(-20deg) brightness(0.9); }
+  40% { transform: translate(3px, -1px) skewX(-1deg); }
+  50% { transform: translate(-2px, 0) skewX(0.5deg); filter: hue-rotate(15deg) brightness(1.1); }
+  60% { transform: translate(1px, -2px) skewX(-0.3deg); }
+  70% { transform: translate(-3px, 1px) skewX(0.7deg); filter: hue-rotate(-10deg); }
+  80% { transform: translate(2px, 1px) skewX(-0.8deg); }
+  90% { transform: translate(-1px, -1px) skewX(0.2deg); }
+  100% { transform: translate(0); filter: none; }
+}
+.system-glitch { animation: system-glitch 0.15s infinite !important; }
+
+/* ============================================== */
+/* PAGE GLITCH — full-screen shake for logo egg   */
+/* ============================================== */
+@keyframes page-glitch {
+  0% { transform: translate(0, 0) skewX(0deg); filter: hue-rotate(0deg); }
+  4% { transform: translate(-4px, 2px) skewX(2deg); filter: hue-rotate(40deg) brightness(1.3); }
+  8% { transform: translate(3px, -2px) skewX(-1.5deg); filter: hue-rotate(-30deg) brightness(0.8); }
+  12% { transform: translate(-5px, 0) skewX(1deg); }
+  16% { transform: translate(2px, 3px) skewX(-2deg); filter: hue-rotate(25deg) brightness(1.2); }
+  20% { transform: translate(-1px, -2px) skewX(0.5deg); }
+  24% { transform: translate(3px, 1px) skewX(-1deg); filter: hue-rotate(-15deg); }
+  28% { transform: translate(-3px, -1px) skewX(0.8deg); }
+  32% { transform: translate(0, 0) skewX(0deg); filter: hue-rotate(0deg); }
+  100% { transform: translate(0, 0) skewX(0deg); filter: hue-rotate(0deg); }
+}
+.page-glitch-active {
+  animation: page-glitch 0.08s infinite !important;
+  pointer-events: none;
+  overflow: hidden;
+}
+.page-glitch-active body {
+  pointer-events: none;
 }
 
-.decode-btn:hover:not(:disabled) { background: #f2f4f7; color: #050508; }
-.decode-btn:disabled { opacity: 0.2; cursor: not-allowed; }
-
-@keyframes globalGlitch {
-    0% { transform: translate(0); }
-    50% { transform: translate(-2px, 1px) skewX(2deg); filter: hue-rotate(90deg); }
-    100% { transform: translate(0); }
+/* ============================================== */
+/* STATIC FLICKER — random interference           */
+/* ============================================== */
+@keyframes static-flicker {
+  0% { opacity: 0; }
+  2% { opacity: 0.15; }
+  4% { opacity: 0; }
+  19% { opacity: 0; }
+  20% { opacity: 0.08; }
+  21% { opacity: 0; }
+  93% { opacity: 0; }
+  94% { opacity: 0.1; }
+  95% { opacity: 0; }
+  100% { opacity: 0; }
 }
-.system-glitch { animation: globalGlitch 0.15s infinite; }
+.static-flicker {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 9995;
+  background: rgba(160, 186, 204, 0.03);
+  animation: static-flicker 8s infinite;
+}
 
+/* Random horizontal line interference */
+@keyframes h-line {
+  0% { top: -1px; opacity: 0; }
+  5% { top: 30%; opacity: 0.12; }
+  10% { top: 60%; opacity: 0; }
+  15% { top: 90%; opacity: 0; }
+  100% { top: 110%; opacity: 0; }
+}
+.h-line {
+  position: fixed; left: 0; width: 100%; height: 2px;
+  background: rgba(160, 186, 204, 0.08); pointer-events: none; z-index: 9995;
+  animation: h-line 12s infinite;
+}
+.h-line-2 {
+  position: fixed; left: 0; width: 100%; height: 1px;
+  background: rgba(78, 205, 196, 0.06); pointer-events: none; z-index: 9994;
+  animation: h-line-2 17s infinite;
+}
+@keyframes h-line-2 {
+  0% { top: -1px; opacity: 0; }
+  8% { top: 45%; opacity: 0.08; }
+  12% { top: 70%; opacity: 0; }
+  100% { top: 110%; opacity: 0; }
+}
+
+/* Secondary static overlay — multi-layer interference */
+.static-overlay-2 {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 9993;
+  background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="n2"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="2.1" numOctaves="6" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23n2)" opacity="0.02"/%3E%3C/svg%3E');
+  opacity: 0;
+  transition: opacity 0.08s;
+}
+.static-overlay-2.active {
+  opacity: 1;
+}
+
+/* CRT breathing — subtle brightness pulsation */
+@keyframes crt-breathe {
+  0%, 100% { filter: brightness(1) contrast(1); }
+  25% { filter: brightness(1.015) contrast(1.008); }
+  50% { filter: brightness(0.978) contrast(1.012); }
+  75% { filter: brightness(1.01) contrast(0.995); }
+}
+.crt-breathe-active {
+  animation: crt-breathe 3.5s ease-in-out infinite;
+}
+
+/* Screen jitter — micro-shakes for nervousness */
+@keyframes screen-jitter {
+  0% { transform: translate(0, 0); }
+  10% { transform: translate(-0.8px, 0.6px); }
+  20% { transform: translate(0.7px, -0.5px); }
+  30% { transform: translate(-0.5px, -0.7px); }
+  40% { transform: translate(0.6px, 0.8px); }
+  50% { transform: translate(0, -0.5px); }
+  60% { transform: translate(-0.6px, 0); }
+  70% { transform: translate(0.7px, 0.5px); }
+  80% { transform: translate(0, 0.6px); }
+  90% { transform: translate(-0.5px, -0.6px); }
+  100% { transform: translate(0, 0); }
+}
+.screen-jitter {
+  animation: screen-jitter 0.07s linear;
+}
+
+/* ============================================== */
+/* PRECEPTO GENERATOR SECTION                     */
+/* ============================================== */
+.precepto-section {
+  max-width: 700px; margin: 40px auto; text-align: center;
+}
+.precepto-device {
+  background: linear-gradient(180deg, rgba(8, 10, 15, 0.9), rgba(5, 5, 8, 0.95));
+  border: 1px solid var(--border-color); padding: 50px 40px; margin-bottom: 30px;
+  position: relative; min-height: 350px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.precepto-device::before {
+  content: ''; position: absolute; top: -1px; left: -1px; right: -1px; bottom: -1px;
+  border: 1px solid transparent;
+  border-image: linear-gradient(135deg, rgba(160, 186, 204, 0.2), transparent, rgba(160, 186, 204, 0.1)) 1;
+  pointer-events: none;
+}
+
+.device-label {
+  font-family: var(--font-terminal); font-size: 10px; letter-spacing: 5px;
+  color: var(--text-muted); margin-bottom: 30px; text-transform: uppercase;
+}
+.device-status {
+  font-family: var(--font-terminal); font-size: 9px; color: var(--crimson);
+  letter-spacing: 3px; margin-bottom: 20px; opacity: 0.6; min-height: 16px;
+}
+
+/* Precepto paper slip */
+.precepto-reveal { width: 100%; max-width: 500px; margin: 0 auto; position: relative; }
+.precepto-slip {
+  background: linear-gradient(180deg, #0a0c12, #080a0f);
+  border: 1px solid var(--border-color); padding: 35px 30px; position: relative;
+  display: none; animation: slip-appear 0.8s ease;
+}
+.precepto-slip.visible { display: block; }
+@keyframes slip-appear {
+  from { opacity: 0; transform: perspective(800px) rotateX(10deg) scale(0.95); filter: blur(8px); }
+  to { opacity: 1; transform: perspective(800px) rotateX(0) scale(1); filter: blur(0); }
+}
+.precepto-slip::before {
+  content: ''; position: absolute; top: 8px; left: 8px; right: 8px; bottom: 8px;
+  border: 1px solid rgba(160, 186, 204, 0.06); pointer-events: none;
+}
+
+.precepto-slip .slip-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);
+}
+.precepto-slip .slip-seal {
+  width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--accent);
+  display: flex; align-items: center; justify-content: center; font-size: 12px;
+  color: var(--accent); background: rgba(78, 205, 196, 0.05);
+}
+.precepto-slip .slip-id {
+  font-family: var(--font-terminal); font-size: 9px; color: var(--text-muted); letter-spacing: 2px;
+}
+.precepto-slip .slip-content {
+  font-family: var(--font-body); font-size: 15px; line-height: 1.8;
+  color: var(--text-primary); font-style: italic; letter-spacing: 0.5px;
+  min-height: 80px; text-align: left;
+}
+.precepto-slip .slip-footer {
+  margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--border-color);
+  text-align: right; font-family: var(--font-terminal); font-size: 8px;
+  color: var(--text-muted); letter-spacing: 2px;
+}
+.precepto-slip .slip-stamp {
+  display: inline-block; margin-top: 10px; padding: 4px 16px;
+  border: 1px solid var(--crimson); color: var(--crimson); font-size: 8px;
+  letter-spacing: 3px; opacity: 0.6; font-family: var(--font-terminal);
+}
+
+/* Receive button */
+.receive-btn {
+  background: transparent; border: 1px solid var(--border-color);
+  color: var(--text-secondary); font-family: var(--font-terminal); font-size: 11px;
+  letter-spacing: 5px; padding: 16px 40px; cursor: pointer; text-transform: uppercase;
+  transition: all 0.4s ease; position: relative; overflow: hidden;
+}
+.receive-btn::before {
+  content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(160, 186, 204, 0.06), transparent);
+  transition: left 0.6s ease;
+}
+.receive-btn:hover::before { left: 100%; }
+.receive-btn:hover {
+  border-color: var(--accent); box-shadow: 0 0 25px var(--accent-glow), inset 0 0 25px rgba(78, 205, 196, 0.03);
+  color: var(--accent); transform: translateY(-2px);
+}
+.receive-btn:disabled { opacity: 0.2; cursor: not-allowed; transform: none; }
+
+/* Save button */
+.save-archive-btn {
+  background: transparent; border: 1px solid var(--border-color);
+  color: var(--text-muted); font-family: var(--font-terminal); font-size: 9px;
+  letter-spacing: 3px; padding: 10px 24px; cursor: pointer; text-transform: uppercase;
+  margin-top: 18px; transition: all 0.3s ease;
+}
+.save-archive-btn:hover { border-color: rgba(160, 186, 204, 0.3); color: var(--text-secondary); background: rgba(160, 186, 204, 0.03); }
+.save-archive-btn.saved { border-color: var(--accent); color: var(--accent); pointer-events: none; opacity: 0.6; }
+
+/* Fulfill button */
+.fulfill-btn {
+  background: transparent; border: 1px solid rgba(78, 205, 196, 0.3);
+  color: var(--accent); font-family: var(--font-terminal); font-size: 9px;
+  letter-spacing: 3px; padding: 10px 24px; cursor: pointer; text-transform: uppercase;
+  margin-top: 8px; transition: all 0.3s ease; position: relative; overflow: hidden;
+}
+.fulfill-btn::before {
+  content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(78, 205, 196, 0.08), transparent);
+  transition: left 0.5s ease;
+}
+.fulfill-btn:hover::before { left: 100%; }
+.fulfill-btn:hover {
+  border-color: var(--accent); box-shadow: 0 0 20px var(--accent-glow), inset 0 0 20px rgba(78, 205, 196, 0.03);
+  background: rgba(78, 205, 196, 0.06); color: var(--accent); transform: translateY(-2px);
+}
+.fulfill-btn.fulfilled {
+  border-color: rgba(78, 205, 196, 0.15); color: var(--text-muted); opacity: 0.5;
+  pointer-events: none; background: transparent; transform: none;
+}
+
+/* ============================================== */
+/* ARCHIVE                                        */
+/* ============================================== */
+.archive-header { text-align: center; margin-bottom: 40px; }
+.archive-header h2 {
+  font-family: var(--font-display); font-size: 22px; letter-spacing: 10px;
+  color: var(--text-primary); font-weight: 400; margin-bottom: 10px;
+}
+.archive-header .archive-sub {
+  font-family: var(--font-terminal); font-size: 9px; color: var(--text-muted); letter-spacing: 3px;
+}
+.archive-stats {
+  display: flex; justify-content: center; gap: 40px; margin-bottom: 30px;
+}
+.archive-stat { text-align: center; }
+.archive-stat .stat-number {
+  font-family: var(--font-display); font-size: 28px; color: var(--accent); letter-spacing: 4px;
+}
+.archive-stat .stat-label {
+  font-family: var(--font-terminal); font-size: 8px; color: var(--text-muted);
+  letter-spacing: 2px; margin-top: 5px; text-transform: uppercase;
+}
+.archive-list { max-width: 700px; margin: 0 auto; }
+
+.archive-item {
+  background: rgba(10, 12, 18, 0.8); border: 1px solid var(--border-color);
+  border-left: 3px solid var(--text-muted); padding: 20px 24px; margin-bottom: 15px;
+  transition: all 0.3s ease; animation: archive-item-enter 0.5s ease backwards;
+}
+@keyframes archive-item-enter {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.archive-item:hover { border-color: rgba(160, 186, 204, 0.12); background: rgba(12, 15, 22, 0.9); }
+.archive-item .item-header {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+}
+.archive-item .item-date {
+  font-family: var(--font-terminal); font-size: 9px; color: var(--text-muted); letter-spacing: 1px;
+}
+.archive-item .item-status {
+  font-family: var(--font-terminal); font-size: 8px; letter-spacing: 2px;
+  text-transform: uppercase; padding: 3px 10px; border: 1px solid;
+}
+.archive-item .item-status.fulfilled { color: var(--text-muted); border-color: rgba(160, 186, 204, 0.2); }
+.archive-item .item-status.pending { color: var(--crimson); border-color: rgba(122, 48, 48, 0.3); }
+.archive-item .item-prescript {
+  font-family: var(--font-body); font-size: 13px; line-height: 1.6;
+  color: var(--text-secondary); font-style: italic;
+}
+
+.archive-empty {
+  text-align: center; padding: 60px 20px; color: var(--text-muted);
+  font-family: var(--font-terminal); font-size: 11px; letter-spacing: 3px;
+}
+.archive-empty .archive-empty-icon { font-size: 30px; margin-bottom: 15px; opacity: 0.3; }
+
+.archive-item-actions {
+  display: flex; justify-content: flex-end; margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid rgba(160, 186, 204, 0.06);
+}
+.archive-fulfill-btn {
+  background: transparent; border: 1px solid rgba(78, 205, 196, 0.2);
+  color: var(--accent); font-family: var(--font-terminal); font-size: 8px;
+  letter-spacing: 2px; padding: 5px 14px; cursor: pointer; text-transform: uppercase;
+  transition: all 0.3s ease; opacity: 0.6;
+}
+.archive-fulfill-btn:hover {
+  opacity: 1; border-color: var(--accent);
+  background: rgba(78, 205, 196, 0.05); box-shadow: 0 0 10px var(--accent-glow);
+}
+.archive-fulfill-btn.fulfilled {
+  opacity: 0.3; pointer-events: none; border-color: rgba(160, 186, 204, 0.1);
+  color: var(--text-muted);
+}
+
+.clear-archive-btn {
+  display: block; margin: 30px auto; background: transparent;
+  border: 1px solid rgba(122, 48, 48, 0.3); color: var(--crimson);
+  font-family: var(--font-terminal); font-size: 9px; letter-spacing: 3px;
+  padding: 10px 24px; cursor: pointer; text-transform: uppercase;
+  transition: all 0.3s ease; opacity: 0.5;
+}
+.clear-archive-btn:hover { opacity: 1; border-color: var(--crimson); background: rgba(122, 48, 48, 0.05); }
+
+/* ============================================== */
+/* KAEL CHICKEN RAIN — falling Bongy sprites      */
+/* ============================================== */
+.kael-chicken {
+  position: fixed;
+  top: -80px; z-index: 9991;
+  pointer-events: none;
+  animation: kael-chicken-fall linear forwards;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.4));
+}
+@keyframes kael-chicken-fall {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110vh) rotate(720deg) scale(0.8);
+    opacity: 0.2;
+  }
+}
+
+/* ============================================== */
+/* TERMINAL SECTION                               */
+/* ============================================== */
+.terminal-container {
+  max-width: 600px;
+  margin: 30px auto;
+  background: rgba(5, 5, 8, 0.95);
+  border: 1px solid var(--border-color);
+  position: relative;
+  overflow: hidden;
+}
+.terminal-container::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 28px;
+  background: rgba(8, 10, 15, 0.9);
+  border-bottom: 1px solid var(--border-color);
+  pointer-events: none;
+  z-index: 1;
+}
+.terminal-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 14px;
+  height: 28px;
+  font-family: var(--font-terminal);
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+.terminal-dots {
+  display: flex;
+  gap: 6px;
+}
+.terminal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(160, 186, 204, 0.15);
+}
+.terminal-dot.red { background: rgba(122, 48, 48, 0.4); }
+.terminal-dot.yellow { background: rgba(180, 150, 60, 0.3); }
+.terminal-dot.green { background: rgba(78, 205, 196, 0.3); }
+
+/* Password screen — big centered display */
+.terminal-screen {
+  padding: 50px 30px 40px;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.terminal-prompt-label {
+  font-family: var(--font-terminal);
+  font-size: 14px;
+  letter-spacing: 8px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.terminal-lock-icon {
+  font-size: 48px;
+  color: rgba(160, 186, 204, 0.08);
+  line-height: 1;
+  animation: terminal-lock-pulse 3s ease-in-out infinite;
+}
+@keyframes terminal-lock-pulse {
+  0%, 100% { opacity: 0.08; }
+  50% { opacity: 0.2; }
+}
+
+.terminal-status-msg {
+  font-family: var(--font-terminal);
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--text-muted);
+  min-height: 22px;
+  transition: all 0.4s ease;
+}
+.terminal-status-msg.granted {
+  color: var(--accent);
+  text-shadow: 0 0 20px var(--accent-glow);
+  font-size: 14px;
+  letter-spacing: 5px;
+}
+.terminal-status-msg.denied {
+  color: var(--crimson);
+  text-shadow: 0 0 20px var(--crimson-glow);
+  letter-spacing: 3px;
+}
+.terminal-status-msg.secret-msg {
+  color: var(--crimson);
+  text-shadow: 0 0 20px var(--crimson-glow);
+  font-size: 13px;
+  letter-spacing: 3px;
+}
+.terminal-status-msg.kael-msg {
+  color: #ffd700;
+  text-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+  font-size: 13px;
+  letter-spacing: 3px;
+}
+.terminal-status-msg.thomas-msg {
+  color: var(--accent);
+  text-shadow: 0 0 20px rgba(78, 205, 196, 0.4);
+  font-size: 13px;
+  letter-spacing: 3px;
+}
+
+/* Input line — big password style */
+.terminal-input-line {
+  display: flex;
+  align-items: center;
+  padding: 12px 24px 16px;
+  gap: 12px;
+  border-top: 1px solid var(--border-color);
+}
+.terminal-input-line .prompt-symbol {
+  font-family: var(--font-terminal);
+  font-size: 18px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+#terminal-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-family: var(--font-terminal);
+  font-size: 18px;
+  letter-spacing: 6px;
+  caret-color: var(--accent);
+  padding: 6px 0;
+}
+#terminal-input::placeholder {
+  color: rgba(160, 186, 204, 0.12);
+  font-size: 18px;
+  letter-spacing: 6px;
+}
+
+.terminal-submit-btn {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-family: var(--font-terminal);
+  font-size: 11px;
+  letter-spacing: 4px;
+  padding: 10px 24px;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+.terminal-submit-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 15px var(--accent-glow);
+}
+
+/* ============================================== */
+/* EASTER EGG AREA — hidden overlay messages      */
+/* ============================================== */
+#easter-egg-area {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  z-index: 10000; pointer-events: none; text-align: center;
+  font-family: var(--font-terminal); font-size: 14px; letter-spacing: 3px;
+  color: var(--accent); line-height: 2;
+  opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s;
+  text-shadow: 0 0 20px rgba(78, 205, 196, 0.5), 0 0 60px rgba(78, 205, 196, 0.2);
+  background: rgba(5, 5, 8, 0.85);
+  padding: 24px 36px;
+  border: 1px solid rgba(78, 205, 196, 0.2);
+  max-width: 90vw;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.6), 0 0 80px rgba(78, 205, 196, 0.08);
+}
+#easter-egg-area.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ============================================== */
+/* SECRET TAB CONTENT — the hidden 4th tab        */
+/* ============================================== */
+.secret-tab-content {
+  max-width: 700px; margin: 40px auto; text-align: center;
+  animation: tab-fade-in 1s ease;
+}
+.secret-tab-content h2 {
+  font-family: var(--font-display); font-size: 24px; letter-spacing: 12px;
+  color: var(--crimson); font-weight: 400; margin-bottom: 20px;
+  text-shadow: 0 0 20px var(--crimson-glow);
+}
+.secret-tab-content .secret-divider {
+  width: 60%; height: 1px; margin: 0 auto 30px;
+  background: linear-gradient(90deg, transparent, var(--crimson), transparent);
+}
+.secret-tab-content .secret-lore {
+  font-family: var(--font-body); font-size: 13px; line-height: 2;
+  color: var(--text-secondary); font-style: italic; letter-spacing: 1px;
+  max-width: 500px; margin: 0 auto;
+}
+.secret-tab-content .secret-lore em {
+  color: var(--crimson); font-style: normal;
+}
+.secret-tab-content .secret-sigil {
+  font-size: 30px; margin: 30px 0; opacity: 0.3;
+  color: var(--crimson);
+}
+
+/* ============================================== */
+/* KAEL TAB — special golden/orange honor theme   */
+/* ============================================== */
+.kael-tab-content {
+  max-width: 700px; margin: 40px auto; text-align: center;
+  animation: tab-fade-in 1s ease;
+}
+.kael-tab-content h2.kael-title {
+  font-family: var(--font-display); font-size: 26px; letter-spacing: 8px;
+  color: #ffd700; font-weight: 400; margin-bottom: 20px;
+  text-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+}
+.kael-tab-content .kael-divider {
+  width: 60%; height: 1px; margin: 0 auto 30px;
+  background: linear-gradient(90deg, transparent, #ffd700, transparent);
+}
+.kael-tab-content .kael-lore {
+  font-family: var(--font-body); font-size: 14px; line-height: 2;
+  color: var(--text-secondary); font-style: italic; letter-spacing: 1px;
+  max-width: 550px; margin: 0 auto;
+}
+.kael-tab-content .kael-lore em {
+  color: #ffd700; font-style: normal;
+}
+.kael-tab-content .kael-sigil {
+  font-size: 36px; margin: 30px 0; opacity: 0.35;
+  color: #ffd700;
+}
+.kael-tab-content .kael-final-msg {
+  font-family: var(--font-display); font-size: 16px;
+  color: #ff4500; letter-spacing: 6px; text-transform: uppercase;
+  text-shadow: 0 0 20px rgba(255, 69, 0, 0.4);
+  animation: kael-pulse 2s ease-in-out infinite;
+}
+@keyframes kael-pulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; text-shadow: 0 0 30px rgba(255, 69, 0, 0.6); }
+}
+
+/* ============================================== */
+/* FOOTER                                         */
+/* ============================================== */
+footer {
+  text-align: center; padding: 40px 20px; border-top: 1px solid var(--border-color);
+  margin-top: 60px; position: relative; z-index: 10;
+}
+footer .footer-text {
+  font-family: var(--font-terminal); font-size: 8px; letter-spacing: 3px;
+  color: var(--text-muted); opacity: 0.4;
+}
+footer .footer-quote {
+  font-family: var(--font-body); font-size: 10px; font-style: italic;
+  color: var(--text-muted); margin-top: 8px; opacity: 0.3; letter-spacing: 2px;
+}
+
+/* ============================================== */
+/* MAXWELL — permanent corruption effect          */
+/* ============================================== */
+@keyframes maxwell-shake {
+  0% { transform: translate(0, 0) skewX(0deg); filter: hue-rotate(0deg); }
+  4% { transform: translate(-6px, 3px) skewX(3deg); filter: hue-rotate(60deg) brightness(1.4); }
+  8% { transform: translate(5px, -3px) skewX(-2deg); filter: hue-rotate(-40deg) brightness(0.7); }
+  12% { transform: translate(-7px, 1px) skewX(4deg); }
+  16% { transform: translate(3px, 4px) skewX(-3deg); filter: hue-rotate(50deg) brightness(1.3); }
+  20% { transform: translate(-2px, -3px) skewX(1deg); }
+  24% { transform: translate(4px, 2px) skewX(-2deg); filter: hue-rotate(-30deg) brightness(0.8); }
+  28% { transform: translate(-4px, -2px) skewX(1.5deg); }
+  32% { transform: translate(6px, 1px) skewX(-2deg); filter: hue-rotate(40deg) brightness(1.2); }
+  36% { transform: translate(-3px, 4px) skewX(1deg); }
+  40% { transform: translate(2px, -4px) skewX(-1.5deg); }
+  44% { transform: translate(0, 0) skewX(0deg); filter: hue-rotate(0deg); }
+  100% { transform: translate(0, 0) skewX(0deg); filter: hue-rotate(0deg); }
+}
+.maxwell-shake-active {
+  animation: maxwell-shake 0.06s infinite !important;
+  pointer-events: none;
+  overflow: hidden;
+}
+.maxwell-overlay {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.92);
+  z-index: 99999;
+  opacity: 0;
+  animation: maxwell-fade 6s ease forwards;
+}
+@keyframes maxwell-fade {
+  0% { opacity: 0; }
+  30% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+/* ============================================== */
+/* SCROLLBAR / SELECTION                          */
+/* ============================================== */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: rgba(160, 186, 204, 0.12); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(160, 186, 204, 0.25); }
+::selection { background: rgba(78, 205, 196, 0.15); color: var(--text-primary); }
+
+/* ============================================== */
+/* RESPONSIVE                                     */
+/* ============================================== */
+@media (max-width: 768px) {
+  h1 { font-size: 24px; letter-spacing: 10px; }
+  .sub-header { font-size: 7px; letter-spacing: 4px; }
+  .tab-btn { font-size: 9px; letter-spacing: 2px; padding: 14px 16px; }
+  .misiones-grid { grid-template-columns: 1fr; }
+  .mision-card { padding: 20px; }
+  .precepto-device { padding: 30px 20px; }
+  .precepto-slip { padding: 25px 20px; }
+  .nivel-header { font-size: 15px; letter-spacing: 6px; }
+  .archive-stats { flex-direction: column; gap: 20px; }
+  .header-quote { font-size: 10px; }
+}
+@media (max-width: 480px) {
+  h1 { font-size: 18px; letter-spacing: 6px; }
+  .tab-btn { font-size: 8px; letter-spacing: 1px; padding: 12px 12px; }
+  .container { padding: 15px; }
+  .precepto-device { padding: 20px 15px; min-height: 280px; }
+  .receive-btn { padding: 14px 24px; font-size: 10px; }
+}
 </style>
 </head>
 <body>
 
+<!-- ============================================= -->
+<!-- OVERLAYS                                      -->
+<!-- ============================================= -->
 <div class="screen-overlay"></div>
+<div class="scanlines"></div>
+<div class="vignette"></div>
+<div class="static-overlay" id="static-overlay"></div>
+<div class="static-flicker"></div>
+<div class="h-line"></div>
+<div class="h-line-2"></div>
+<div class="static-overlay-2" id="static-overlay-2"></div>
 
-<!-- CONTENEDOR OCULTO PARA EL AUDIO -->
-<div id="audio-container" style="position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none;"></div>
+<!-- ============================================= -->
+<!-- PARTICLES                                     -->
+<!-- ============================================= -->
+<canvas id="particle-canvas"></canvas>
 
+<!-- ============================================= -->
+<!-- AUDIO CONTAINER                               -->
+<!-- ============================================= -->
+<div id="audio-container" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;"></div>
+
+<!-- ============================================= -->
+<!-- EASTER EGG HIDDEN AREA                        -->
+<!-- ============================================= -->
+<div id="easter-egg-area"></div>
+
+
+
+<!-- ============================================= -->
+<!-- HEADER                                        -->
+<!-- ============================================= -->
 <header>
-    <img src="https://limbuscompany.wiki.gg/images/The_Index_Logo.png" class="index-logo">
-    <h1>THE INDEX</h1>
-    <div class="sub-header">PROXY MISSIONS WEAVER // PRESCRIPTS_SYSTEM</div>
+  <img src="https://limbuscompany.wiki.gg/images/The_Index_Logo.png" alt="Index Logo" class="index-emblem" id="logo-emblem">
+  <h1>THE INDEX</h1>
+  <div class="sub-header">PRESCRIPT // SISTEMA DE PRECEPTOS // V.PRECEPTO_SYSTEM</div>
+  <div class="header-quote" id="header-quote">"Obedece a La Ciudad"</div>
+  <div class="divider"><span class="diamond"></span></div>
 </header>
 
-<div class="container" id="main-container"></div>
+<!-- ============================================= -->
+<!-- SYSTEM MESSAGE BAR                            -->
+<!-- ============================================= -->
+<div class="sys-msg" id="sys-msg">
+  <span>◆ SISTEMA ACTIVO // TERMINAL PROXY DEL INDEX V.PRECEPTO_SYSTEM // ESPERANDO ÓRDENES DE LA CIUDAD // SIGUE LA VOLUNTAD DE LA CIUDAD //</span>
+</div>
 
+<!-- ============================================= -->
+<!-- TAB NAVIGATION                                -->
+<!-- ============================================= -->
+<nav class="tab-nav">
+  <button class="tab-btn active" data-tab="misiones" role="tab" aria-selected="true">Misiones</button>
+  <button class="tab-btn" data-tab="precepto" role="tab" aria-selected="false">Precepto</button>
+  <button class="tab-btn" data-tab="archivo" role="tab" aria-selected="false">Archivo</button>
+  <button class="tab-btn" data-tab="terminal" role="tab" aria-selected="false">Terminal</button>
+  <button class="tab-btn" data-tab="secreto" role="tab" aria-selected="false" id="secret-tab-btn" style="display:none;">???</button>
+  <button class="tab-btn" data-tab="thomas" role="tab" aria-selected="false" id="thomas-tab-btn" style="display:none;">????</button>
+  <button class="tab-btn" data-tab="kael" role="tab" aria-selected="false" id="kael-tab-btn" style="display:none;">!!!!!</button>
+</nav>
+
+<!-- ============================================= -->
+<!-- MAIN CONTENT                                  -->
+<!-- ============================================= -->
+<div class="container">
+
+  <!-- === TAB: MISIONES === -->
+  <div class="tab-content active" id="tab-misiones" role="tabpanel" aria-hidden="false">
+    <div id="main-container"></div>
+  </div>
+
+  <!-- === TAB: PRECEPTO === -->
+  <div class="tab-content" id="tab-precepto" role="tabpanel" aria-hidden="true">
+    <div class="precepto-section">
+      <div class="precepto-device" id="precepto-device">
+        <div class="device-label">DISPOSITIVO:</div>
+        <div class="device-status" id="device-status">// ESPERANDO TRANSMISIÓN //</div>
+
+        <div class="precepto-reveal">
+          <div class="precepto-slip" id="precepto-slip">
+            <div class="slip-header">
+              <span class="slip-id" id="slip-id">PRECEPTO // ----</span>
+              <div class="slip-seal">◈</div>
+            </div>
+            <div class="slip-content" id="slip-content">—</div>
+            <div class="slip-footer" id="slip-footer">—</div>
+            <div class="slip-stamp">★ SELLO DEL INDEX ★</div>
+          </div>
+        </div>
+
+        <button class="receive-btn" id="receive-btn">— RECIBIR PRECEPTO —</button>
+        <button class="save-archive-btn" id="save-archive-btn" style="display:none;">◈ GUARDAR EN ARCHIVO</button>
+        <button class="fulfill-btn" id="fulfill-btn" style="display:none;">✓ CUMPLIR PRECEPTO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- === TAB: ARCHIVO === -->
+  <div class="tab-content" id="tab-archivo" role="tabpanel" aria-hidden="true">
+    <div class="archive-header">
+      <h2>ARCHIVO DE PRECEPTOS</h2>
+      <div class="archive-sub">"Los Preceptos Lo Saben Todo"</div>
+      <div class="divider"><span class="diamond"></span></div>
+    </div>
+
+    <div class="archive-stats" id="archive-stats">
+      <div class="archive-stat">
+        <div class="stat-number" id="arch-total">0</div>
+        <div class="stat-label">Total Preceptos</div>
+      </div>
+      <div class="archive-stat">
+        <div class="stat-number" id="arch-fulfilled">0</div>
+        <div class="stat-label">Cumplidos</div>
+      </div>
+      <div class="archive-stat">
+        <div class="stat-number" id="arch-pending">0</div>
+        <div class="stat-label">Pendientes</div>
+      </div>
+    </div>
+
+    <div class="archive-list" id="archive-list">
+      <div class="archive-empty">
+        <div class="archive-empty-icon">◈</div>
+        <div>Aún No Se Han Recibido Preceptos.</div>
+        <div style="margin-top:10px;font-size:9px;opacity:0.5;">Recibe Uno Desde La Pestaña Precepto.</div>
+      </div>
+    </div>
+
+    <button class="clear-archive-btn" id="clear-archive-btn">✜ LIMPIAR ARCHIVO ✜</button>
+  </div>
+
+  <!-- === TAB: TERMINAL === -->
+  <div class="tab-content" id="tab-terminal" role="tabpanel" aria-hidden="true">
+    <div class="terminal-container">
+      <div class="terminal-header">
+        <span class="terminal-dots">
+          <span class="terminal-dot red"></span>
+          <span class="terminal-dot yellow"></span>
+          <span class="terminal-dot green"></span>
+        </span>
+        <span>TERMINAL // INDEX PROXY v.1.0</span>
+        <span>◈</span>
+      </div>
+      <div class="terminal-screen" id="terminal-screen">
+        <div class="terminal-prompt-label">INGRESE CONTRASEÑA</div>
+        <div class="terminal-lock-icon">◈</div>
+        <div class="terminal-status-msg" id="terminal-status-msg">&nbsp;</div>
+      </div>
+      <div class="terminal-input-line">
+        <span class="prompt-symbol">❯</span>
+        <input type="password" id="terminal-input" placeholder="********" autocomplete="off" spellcheck="false">
+        <button class="terminal-submit-btn" id="terminal-submit-btn">ENTER</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- === TAB: THOMAS (hidden 5th tab) === -->
+  <div class="tab-content" id="tab-thomas" role="tabpanel" aria-hidden="true">
+    <div class="secret-tab-content" style="border-color: var(--accent);">
+      <div class="secret-sigil" style="color: var(--accent);">⬟</div>
+      <h2 style="color: var(--accent); text-shadow: 0 0 20px rgba(78, 205, 196, 0.3);">AQUEL QUE DESAFIÓ AL INDEX</h2>
+      <div class="secret-divider" style="background: linear-gradient(90deg, transparent, var(--accent), transparent);"></div>
+      <div class="secret-lore">
+        <p>En los archivos del Index, hay un nombre que nunca debería estar allí.</p>
+        <p>Un nombre borrado de todos los Preceptos, quemado de los registros del Telar, indecifrable para el Dispositivo</p>
+        <p><em>Thomas.</em></p>
+        <p>Se suponia que el era el "Encadenado" siempre rodeado de Proxys a los que detestaba y obedeciendo la voluntad de la ciudad.</p>
+        <p>No solo se libero, nos derrumbo completamente. Y por primera vez en la historia del Index, la ciudad siguio la voluntad de un solo hombre</p>
+        <p>Todo en <em>"Un Segundo"</em></p>
+        <br>
+        <p>Actualmente no se sabe su paradero por mas que se le busque</p>
+        <p>La ciudad no perdona a nadie, y pronto hasta el heroe mas valiente muere</p>
+        <p>La soledad quiebra a cualquiera</p>
+        <br>
+        <p><em>— "No tengas miedo de hacer un cambio, ten miedo a morir como algo que creo que odias" —</em></p>
+        <br>
+        <p>Esas palabras provenientes de la rosa carmesi fueron las que le recobraron su Voluntad.</p>
+        <p>Su nombre queda grabado en la cabeza de cada miembro antiguo del Index, una cruda enseñanza</p>
+        <p>Ya sea como una Advertencia o como Esperanza</p>
+      </div>
+      <div class="secret-sigil" style="color: var(--accent);">⬟</div>
+    </div>
+  </div>
+
+  <!-- === TAB: KAEL (hidden 6th tab) === -->
+  <div class="tab-content" id="tab-kael" role="tabpanel" aria-hidden="true">
+    <div class="kael-tab-content">
+      <div class="kael-sigil">⚔</div>
+      <h2 class="kael-title">KAEL · EL LARPER DE EL LARPER DE ROLAND QUE LARPEA DE ANGELICA</h2>
+      <div class="kael-divider"></div>
+      <div class="kael-lore">
+        <p><em>"Cuando Kael es absorvido por su reliquia es 100 veces mas fuerte que yo"</em></p>
+        <br>
+        <p>te extraño Kael vuela alto</p>
+        <p>Yuuzai x Kael siempre fue canon</p>
+        <p>Al chile los bumfathers we</p>
+        <br>
+        <div class="kael-final-msg">DEJA DE MATAR MI CREATIVIDAD</div>
+        <div class="kael-final-msg" style="font-size: 22px; margin-top: 5px;">DM MALVADO</div>
+      </div>
+      <div class="kael-sigil">⚔</div>
+    </div>
+  </div>
+
+  <!-- === TAB: SECRETO (hidden 4th tab) === -->
+  <div class="tab-content" id="tab-secreto" role="tabpanel" aria-hidden="true">
+    <div class="secret-tab-content">
+      <div class="secret-sigil">◈</div>
+      <h2>LA QUE NO PUEDE AMAR</h2>
+      <div class="secret-divider"></div>
+      <div class="secret-lore">
+        <p>Una dama caminando por la ciudad mientras solloza</p>
+        <p>Una figura que avanza en silencio y sin emociones en su rostro</p>
+        <p><em>Yo No Necesito a Nadie</em></p>
+        <p>"Asesina a cada persona que te Ame"</p>
+        <p>"Asesina a cada persona que Ames"</p>
+        <p><em>Nadie me necesita a mi</em></p>
+        <br>
+        <p>"Vuelve a Desafiar a el Precepto Wolfram"</p>
+        <p>"Y yo misma me encargare de Asesinarte"</p>
+      </div>
+      <div class="secret-sigil">◈</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================= -->
+<!-- FOOTER                                        -->
+<!-- ============================================= -->
+<footer>
+  <div class="footer-text">EL INDEX // TERMINAL PROXY // SISTEMA DE PRECEPTOS</div>
+  <div class="footer-quote">"Cumple la voluntad de los Preceptos"</div>
+</footer>
+
+<!-- ============================================= -->
+<!-- JAVASCRIPT                                    -->
+<!-- ============================================= -->
 <script>
+/* ============================================== */
+/* LORE QUOTES — randomly shown in header         */
+/* ============================================== */
+const indexQuotes = [
+  '"Porque es la voluntad de la Ciudad"',
+  '"Los Preceptos lo saben todo"',
+  '"Cumple la voluntad de los Preceptos"',
+  '"Los Preceptos representan la voluntad de la Ciudad"',
+  '"Camina el sendero que te fue dado"',
+  '"Todo está tejido en el gran diseño"',
+  '"La Ciudad habla a través del telar"',
+  '"Seguir el Precepto es liberar lo que está cerrado"',
+  '"Los hilos del destino se tejen en el Index"',
+  '"Un camino es un camino, sea elegido o dado"',
+  '"La Ciudad no puede separarse de sus habitantes"',
+  '"Quienes no tienen propósito anhelan algo que les abra un camino"',
+  '"Incluso la rebelión está dentro de la voluntad de los Preceptos"'
+];
+
+let quoteIndex = 0;
+
+/* ============================================== */
+/* MISSION DATA (PRESERVED)                       */
+/* ============================================== */
 const dbMisiones = {
-    "RUMOR": [
-        { titulo: "Heroe En La Ciudad", paga: "85.000", desc: "Elimina a Todos Los Fixers De La Oficina Yun Solo Con Tus Puños // Locacion K Corp // Callejuelas " },
-        { titulo: "Ofrenda Callejera", paga: "20.000", desc: "Entrega una ración de comida intacta a la tercera rata que veas en la calle, luego encargate de presumirselo a la cuarta rata que veas." },
-        { titulo: "Reflejo Odioso", paga: "25.800", desc: "Destruye 100 espejos en el Nido de N corp." },
-        { titulo: "Falsos Fixers", paga: "100,000", desc: "Elimina a Todos Los Fixers De La Oficina Hook // Locacion S Corp // Callejuelas " }
-    ],
-    "MITO URBANO": [
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." }
-    ],
-    "LEYENDA URBANA": [
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso" },
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." }
-    ],
-    "PLAGA URBANA": [
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." }
-    ],
-    "PESADILLA URBANA": [
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." }
-    ],
-    "ESTRELLA DE LA CIUDAD": [
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
-        { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." }
-    ]
+  "RUMOR": [
+    { titulo: "Heroe En La Ciudad", paga: "85.000", desc: "Elimina a Todos Los Fixers De La Oficina Yun Solo Con Tus Puños // Locacion K Corp // Callejuelas " },
+    { titulo: "Ofrenda Callejera", paga: "20.000", desc: "Entrega una ración de comida intacta a la tercera rata que veas en la calle, luego encargate de presumirselo a la cuarta rata que veas." },
+    { titulo: "Reflejo Odioso", paga: "25.800", desc: "Destruye 100 espejos en el Nido de N corp." },
+    { titulo: "Falsos Fixers", paga: "100,000", desc: "Elimina a Todos Los Fixers De La Oficina Hook // Locacion S Corp // Callejuelas " }
+  ],
+  "MITO URBANO": [
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." }
+  ],
+  "LEYENDA URBANA": [
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso" },
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." }
+  ],
+  "PLAGA URBANA": [
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." }
+  ],
+  "PESADILLA URBANA": [
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." }
+  ],
+  "ESTRELLA DE LA CIUDAD": [
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." },
+    { titulo: "En Proceso", paga: "En Proceso", desc: "En Proceso." }
+  ]
 };
 
-function generarTablero() {
-    const container = document.getElementById('main-container');
-    for (const [nivel, misiones] of Object.entries(dbMisiones)) {
-        const classNivel = nivel.split(' ')[0];
-        const section = document.createElement('section');
-        section.className = 'nivel-section';
-        section.innerHTML = `
-            <div class="nivel-header">CLASE: ${nivel}</div>
-            <div class="misiones-grid">
-                ${misiones.map((m, i) => `
-                    <div class="mision-card card-${classNivel}" id="card-${classNivel}-${i}" onmouseenter="scrambleID(this)">
-                        <div class="mision-id">NODE_ID: <span class="id-val">----</span></div>
-                        <div class="mision-titulo" id="title-${classNivel}-${i}">[ ENCRIPTADO ]</div>
-                        <div class="mision-desc" id="desc-${classNivel}-${i}"></div>
-                        <div class="recompensa" id="paga-${classNivel}-${i}">RECOMPENSA: ${m.paga} AHNS</div>
-                        <span class="warning-text">LA PENALIZACION POR INCUMPLIMIETO SE PAGARA CON MUERTE</span>
-                        <button class="decode-btn" onclick="descifrar('${classNivel}', ${i}, this)">DESCIFRAR PRECEPTO</button>
-                    </div>
-                `).join('')}
-            </div>
-        `;
-        container.appendChild(section);
+/* ============================================== */
+/* PRECEPTO TEMPLATES                             */
+/* ============================================== */
+const preceptoTemplates = [
+{ action: "Entregar", target: "todos tus ahorros a un ciudadano de O Corp", condition: "antes del atardecer" },
+{ action: "Caminar", target: "exactamente 473 pasos desde una estación de U Corp hacia el distrito más cercano de L Corp", condition: "sin mirar atrás" },
+{ action: "Golpear", target: "tres veces un cadáver reciente", condition: "exactamente a las 3:14 AM" },
+{ action: "Permanecer", target: "frente a una puerta cerrada de T Corp", condition: "durante 47 minutos exactos" },
+{ action: "Entregar", target: "un paraguas amarillo a un desconocido", condition: "Mientras Llueve" },
+{ action: "Esperar", target: "en una parada de transporte abandonada", condition: "hasta ver pasar exactamente cuatro vehículos" },
+{ action: "Comprar", target: "la comida más cara disponible", condition: "para luego regalarla al primer mendigo que encuentres" },
+{ action: "Destruir", target: "un documento personal importante", condition: "sin leerlo primero" },
+{ action: "Contar", target: "todos los dientes de un cadáver", condition: "sin tocar el cuerpo directamente" },
+{ action: "Seguir", target: "al último Fixer que abandone el distrito", condition: "durante exactamente una hora" },
+{ action: "Dormir", target: "en una calle distinta a la tuya", condition: "durante una única noche" },
+{ action: "Comprar", target: "47 clavos de hierro", condition: "pagando únicamente con monedas" },
+{ action: "Pronunciar", target: "\"La voluntad será cumplida\"", condition: "antes de cada conversación durante un día completo" },
+{ action: "Mantener", target: "los ojos cerrados", condition: "durante el trayecto completo entre dos calles" },
+{ action: "Regalar", target: "tu arma actual a un desconocido", condition: "sin explicar tus motivos" },
+{ action: "Enterrar", target: "una fotografía de tu familia", condition: "en suelo perteneciente a K Corp" },
+{ action: "Transportar", target: "un ladrillo durante todo el día", condition: "sin dejarlo caer" },
+{ action: "Visitar", target: "una oficina vacía de W Corp", condition: "exactamente a medianoche" },
+{ action: "Beber", target: "solo agua caliente", condition: "durante 47 horas consecutivas" },
+{ action: "Observar", target: "a un desconocido dormir", condition: "durante nueve minutos exactos" },
+{ action: "Pagar", target: "la deuda de un Fixer", condition: "sin revelar tu nombre" },
+{ action: "Encender", target: "47 velas", condition: "utilizando una única llama" },
+{ action: "Romper", target: "el reloj más cercano", condition: "cuando marque las 11:11" },
+{ action: "Recoger", target: "todos los objetos rojos encontrados en una calle", condition: "antes del amanecer" },
+{ action: "Llevar", target: "un cadáver hasta el siguiente distrito", condition: "sin utilizar transporte" },
+{ action: "Interrumpir", target: "la conversación de dos desconocidos", condition: "haciendo una única pregunta" },
+{ action: "Marcar", target: "47 puertas distintas", condition: "antes del final del día" },
+{ action: "Comprar", target: "un boleto para un viaje que no realizarás", condition: "antes de medianoche" },
+{ action: "Desenterrar", target: "el objeto más reciente de una tumba", condition: "sin conservarlo" },
+{ action: "Ofrecer", target: "una gota de sangre a un ciudadano de K Corp", condition: "de forma voluntaria" },
+{ action: "Memorizar", target: "el rostro de 26 desconocidos", condition: "antes de dormir" },
+{ action: "Arrodillarte", target: "frente a una máquina expendedora averiada", condition: "durante exactamente cuatro minutos" },
+{ action: "Abandonar", target: "una posesión valiosa", condition: "en el centro de una plaza concurrida" },
+{ action: "Caminar", target: "siguiendo únicamente sombras", condition: "hasta llegar a una calle sin salida" },
+{ action: "Solicitar", target: "direcciones a nueve personas distintas", condition: "ignorando todas las respuestas" },
+{ action: "Guardar", target: "una bala", condition: "durante 47 días" },
+{ action: "Golpear", target: "una pared de hormigón", condition: "hasta escuchar un sonido diferente" },
+{ action: "Visitar", target: "el lugar exacto donde ocurrió el último asesinato del distrito", condition: "antes del amanecer" },
+{ action: "Ceder", target: "tu asiento a siete personas consecutivas", condition: "sin importar su condición" },
+{ action: "Permanecer", target: "de pie bajo una cámara de vigilancia", condition: "durante 26 minutos exactos" },
+{ action: "Consumir", target: "una comida destinada a otra persona", condition: "sin pedir permiso" },
+{ action: "Contar", target: "47 ventanas iluminadas", condition: "sin equivocarte una sola vez" },
+{ action: "Seguir", target: "a un Proxy del Oraculo", condition: "hasta el anochecer" },
+{ action: "Quemar", target: "un foto importante", condition: "de un ser querido muerto" },
+{ action: "Negarte", target: "a responder cualquier pregunta", condition: "durante exactamente una hora" },
+{ action: "Cruzar", target: "el mismo puente 13 veces", condition: "antes del amanecer" },
+{ action: "Escuchar", target: "las últimas palabras de un moribundo", condition: "sin intervenir" },
+{ action: "Recolectar", target: "47 gotas de lluvia", condition: "en un recipiente de vidrio" },
+{ action: "Entregar", target: "una carta sellada a un ciudadano de W Corp", condition: "sin preguntar su nombre" }
+];
+
+/* ============================================== */
+/* STATE                                          */
+/* ============================================== */
+let currentPrecepto = null;
+let isDecrypting = false;
+let preceptoSaved = true;
+let logoClickCount = 0;
+
+/* ============================================== */
+/* PARTICLE SYSTEM                                */
+/* ============================================== */
+const ParticleSystem = {
+  canvas: null, ctx: null, particles: [],
+  particleColor: '160, 186, 204',
+  init: function() {
+    this.canvas = document.getElementById('particle-canvas');
+    this.ctx = this.canvas.getContext('2d');
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+    this.createParticles();
+    this.animate();
+  },
+  resize: function() {
+    this.canvas.width = window.innerWidth;
+    this.canvas.height = window.innerHeight;
+  },
+  createParticles: function() {
+    this.particles = [];
+    const count = Math.min(40, Math.floor(window.innerWidth / 30));
+    for (let i = 0; i < count; i++) {
+      this.particles.push({
+        x: Math.random() * this.canvas.width, y: Math.random() * this.canvas.height,
+        size: Math.random() * 2.5 + 0.5,
+        speedX: (Math.random() - 0.5) * 0.3, speedY: (Math.random() - 0.5) * 0.2 - 0.1,
+        opacity: Math.random() * 0.4 + 0.05,
+        life: Math.random() * 200 + 100, maxLife: Math.random() * 200 + 100,
+        pulse: Math.random() * Math.PI * 2
+      });
     }
-}
-
-function scrambleID(card) {
-    const idEl = card.querySelector('.id-val');
-    let count = 0;
-    const interval = setInterval(() => {
-        idEl.innerText = Math.floor(Math.random() * 8999) + 1000;
-        if (count++ > 8) clearInterval(interval);
-    }, 50);
-}
-
-function typeWriter(elemento, texto, callback) {
-    let i = 0;
-    const interval = setInterval(() => {
-        elemento.innerHTML += texto.charAt(i);
-        i++;
-        if (i >= texto.length) {
-            clearInterval(interval);
-            if (callback) callback();
-        }
-    }, 40);
-}
-
-function descifrar(nivel, index, btn) {
-    const currentCard = document.getElementById(`card-${nivel}-${index}`);
-    const allCards = document.querySelectorAll('.mision-card');
-    const allButtons = document.querySelectorAll('.decode-btn');
-    const titleEl = document.getElementById(`title-${nivel}-${index}`);
-    const descEl = document.getElementById(`desc-${nivel}-${index}`);
-    const pagaEl = document.getElementById(`paga-${nivel}-${index}`);
-    const fullNivelKey = Object.keys(dbMisiones).find(k => k.startsWith(nivel));
-    const mData = dbMisiones[fullNivelKey][index];
-
-    // DISPARAR AUDIO DE YOUTUBE (Presage)
-    const audioContainer = document.getElementById('audio-container');
-    audioContainer.innerHTML = `<iframe width="1" height="1" src="https://www.youtube.com/embed/FZLAJHu3gPc?autoplay=1" frameborder="0" allow="autoplay"></iframe>`;
-
-    // BLOQUEO GLOBAL
-    allButtons.forEach(b => {
-        b.disabled = true;
-        if (b !== btn) b.innerText = "CUMPLE LA VOLUNTAD DE LA CIUDAD";
+  },
+  animate: function() {
+    const ctx = this.ctx; const w = this.canvas.width; const h = this.canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    this.particles.forEach(p => {
+      p.x += p.speedX; p.y += p.speedY; p.life--; p.pulse += 0.01;
+      const pulseOpacity = 0.5 + 0.5 * Math.sin(p.pulse);
+      const lifeOpacity = Math.min(1, p.life / 50);
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${this.particleColor}, ${p.opacity * pulseOpacity * lifeOpacity})`;
+      ctx.fill();
+      if (p.size > 1.5) {
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 3, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${this.particleColor}, ${p.opacity * 0.1 * pulseOpacity * lifeOpacity})`;
+        ctx.fill();
+      }
+      if (p.life <= 0 || p.x < -20 || p.x > w + 20 || p.y < -20 || p.y > h + 20) {
+        p.x = Math.random() * w; p.y = h + 10; p.life = p.maxLife;
+        p.speedX = (Math.random() - 0.5) * 0.3;
+        p.speedY = -(Math.random() * 0.2 + 0.05);
+      }
     });
+    requestAnimationFrame(() => this.animate());
+  }
+};
 
-    btn.innerText = "DESENCRIPTANDO...";
-    allCards.forEach(card => { if(card !== currentCard) card.classList.add('system-glitch'); });
-
-    let iterations = 0;
-    const chars = "¡!¿?0123456789$#@&*";
-    const interval = setInterval(() => {
-        titleEl.innerText = titleEl.innerText.split("").map(() => chars[Math.floor(Math.random() * chars.length)]).join("");
-        if (iterations >= 25) {
-            clearInterval(interval);
-            allCards.forEach(card => card.classList.remove('system-glitch'));
-            titleEl.innerText = mData.titulo;
-            titleEl.style.color = "#4ecdc4";
-            
-            typeWriter(descEl, mData.desc, () => {
-                pagaEl.style.display = "block";
-                btn.innerText = "CUMPLE LA VOLUNTAD DE LA CIUDAD";
-                
-                // COOLDOWN INVISIBLE DE 5 MINUTOS
-                setTimeout(() => {
-                    allButtons.forEach(b => {
-                        b.disabled = false;
-                        b.innerText = "DESCIFRAR PRECEPTO";
-                    });
-                    audioContainer.innerHTML = ""; // Limpiar audio al terminar
-                }, 300000); 
-            });
-        }
-        iterations++;
-    }, 60);
+/* ============================================== */
+/* AUDIO HELPERS                                  */
+/* ============================================== */
+function playIndexAudio() {
+  const audioContainer = document.getElementById('audio-container');
+  audioContainer.innerHTML = `<iframe width="1" height="1" src="https://www.youtube.com/embed/FZLAJHu3gPc?autoplay=1" frameborder="0" allow="autoplay"></iframe>`;
 }
 
-window.onload = generarTablero;
-</script>
+// Reproduce música looping para Kael — suena hasta recargar la página
+function playKaelAudio() {
+  const audioContainer = document.getElementById('audio-container');
+  // Usamos loop=1 y playlist del mismo video para que loopee infinitamente
+  audioContainer.innerHTML = `<iframe width="1" height="1" src="https://www.youtube.com/embed/9-Ne-Alq7Gk?autoplay=1&loop=1&playlist=9-Ne-Alq7Gk" frameborder="0" allow="autoplay"></iframe>`;
+}
 
+/* ============================================== */
+/* STATIC OVERLAY TRIGGER — random interference   */
+/* ============================================== */
+function triggerStatic() {
+  const overlay = document.getElementById('static-overlay');
+  overlay.classList.add('active');
+  setTimeout(() => overlay.classList.remove('active'), 80 + Math.random() * 120);
+}
+
+function triggerStatic2() {
+  const overlay = document.getElementById('static-overlay-2');
+  overlay.classList.add('active');
+  setTimeout(() => overlay.classList.remove('active'), 40 + Math.random() * 60);
+}
+
+/* ============================================== */
+/* ENHANCED ATMOSPHERE — static, jitter, tension  */
+/* ============================================== */
+
+// More aggressive static — more frequent, multi-layer bursts
+setInterval(() => {
+  if (Math.random() < 0.18) triggerStatic();
+  if (Math.random() < 0.12) triggerStatic2();
+  if (Math.random() < 0.07) {
+    setTimeout(() => triggerStatic(), 120 + Math.random() * 200);
+  }
+  if (Math.random() < 0.025) {
+    setTimeout(() => triggerStatic(), 250 + Math.random() * 300);
+    setTimeout(() => triggerStatic2(), 400 + Math.random() * 200);
+  }
+}, 3500);
+
+// Screen jitter — brief, subtle micro-shakes
+function triggerJitter() {
+  document.body.classList.add('screen-jitter');
+  setTimeout(() => document.body.classList.remove('screen-jitter'), 70 + Math.random() * 60);
+}
+
+setInterval(() => {
+  if (Math.random() < 0.15) triggerJitter();
+  if (Math.random() < 0.05) {
+    triggerStatic();
+    setTimeout(() => triggerJitter(), 40);
+  }
+}, 5000);
+
+// CRT breathing — apply subtle brightness pulse via class
+setTimeout(() => {
+  document.body.classList.add('crt-breathe-active');
+}, 1000);
+
+// Audio static noise burst via Web Audio (radio interference)
+function playStaticNoise() {
+  if (!AmbientSound.ctx) return;
+  try {
+    const ctx = AmbientSound.ctx;
+    const now = ctx.currentTime;
+    const duration = 0.03 + Math.random() * 0.08;
+    const bufferSize = ctx.sampleRate * duration;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * (0.08 + Math.random() * 0.12);
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.06, now + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = 800 + Math.random() * 2000;
+    filter.Q.value = 0.5;
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(AmbientSound.masterGain);
+    source.start(now);
+  } catch(e) {}
+}
+
+setInterval(() => {
+  if (AmbientSound.started && Math.random() < 0.12) {
+    playStaticNoise();
+  }
+}, 7000);
+
+const origTriggerStatic = triggerStatic;
+triggerStatic = function() {
+  origTriggerStatic();
+  if (AmbientSound.started && Math.random() < 0.4) {
+    setTimeout(() => playStaticNoise(), 10 + Math.random() * 30);
+  }
+};
+
+// Text corruption — briefly scramble random UI text elements
+function glitchRandomText() {
+  const targets = document.querySelectorAll('.mision-titulo, .sub-header, .nivel-header, .archive-sub, .device-label, .footer-text, .sys-msg span, .archive-section-title');
+  if (targets.length === 0) return;
+  const el = targets[Math.floor(Math.random() * targets.length)];
+  const original = el.innerText;
+  if (!original || original.length < 3) return;
+  const chars = "¡!¿?0123456789$#@&*+=";
+  let count = 0;
+  const interval = setInterval(() => {
+    el.innerText = original.split("").map(() => chars[Math.floor(Math.random() * chars.length)]).join("").substring(0, original.length);
+    count++;
+    if (count > 6) {
+      clearInterval(interval);
+      el.innerText = original;
+    }
+  }, 35);
+}
+
+setInterval(() => {
+  if (Math.random() < 0.1) glitchRandomText();
+}, 10000);
+
+/* ============================================== */
+/* AMBIENT SOUND — loom heartbeat via Web Audio   */
+/* Generates a subtle, looping ambient drone with  */
+/* a slow pulse, meant to feel like a distant      */
+/* mechanical loom or heartbeat of the City.       */
+/* Starts on first user click (autoplay policy).   */
+/* ============================================== */
+const AmbientSound = {
+  ctx: null,
+  masterGain: null,
+  started: false,
+  
+  init: function() {
+    if (this.started) return;
+    try {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = 0.035; // muy sutil
+      this.masterGain.connect(this.ctx.destination);
+      
+      // --- Loom drone: low oscillator with slight wobble ---
+      const drone = this.ctx.createOscillator();
+      drone.type = 'sine';
+      drone.frequency.value = 55; // A1 — grave y profundo
+      
+      const droneGain = this.ctx.createGain();
+      droneGain.gain.value = 0.5;
+      
+      // LFO para wobble sutil (como un telar mecánico)
+      const lfo = this.ctx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.value = 1.2; // wobble lento
+      const lfoGain = this.ctx.createGain();
+      lfoGain.gain.value = 4; // desviación de frecuencia
+      lfo.connect(lfoGain);
+      lfoGain.connect(drone.frequency);
+      
+      drone.connect(droneGain);
+      droneGain.connect(this.masterGain);
+      
+      lfo.start();
+      drone.start();
+      
+      // --- Segundo drone: armónico más agudo, muy velado ---
+      const drone2 = this.ctx.createOscillator();
+      drone2.type = 'sine';
+      drone2.frequency.value = 110; // A2
+      const drone2Gain = this.ctx.createGain();
+      drone2Gain.gain.value = 0.2;
+      drone2.connect(drone2Gain);
+      drone2Gain.connect(this.masterGain);
+      drone2.start();
+      
+      // --- Heartbeat pulse: burst rítmico muy sutil ---
+      // Se activa cada ~1.2s (50 BPM) con dos golpes
+      this.startHeartbeat();
+      
+      this.started = true;
+    } catch(e) {
+      // Silencioso — si no hay Web Audio, no pasa nada
+    }
+  },
+  
+  startHeartbeat: function() {
+    const beat = () => {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      
+      // Primer golpe (más fuerte)
+      const pulse1 = this.ctx.createGain();
+      pulse1.gain.setValueAtTime(0, now);
+      pulse1.gain.linearRampToValueAtTime(0.4, now + 0.03);
+      pulse1.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      
+      const noise1 = this.createNoise(0.2);
+      noise1.connect(pulse1);
+      pulse1.connect(this.masterGain);
+      
+      // Segundo golpe (más débil) — 0.2s después
+      const pulse2 = this.ctx.createGain();
+      pulse2.gain.setValueAtTime(0, now + 0.2);
+      pulse2.gain.linearRampToValueAtTime(0.25, now + 0.23);
+      pulse2.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+      
+      const noise2 = this.createNoise(0.15);
+      noise2.connect(pulse2);
+      pulse2.connect(this.masterGain);
+      
+      // Programar siguiente latido (~1.2s total)
+      setTimeout(beat, 1200);
+    };
+    
+    // Primer latido después de 2s
+    setTimeout(beat, 2000);
+  },
+  
+  createNoise: function(duration) {
+    // Ruido rosa filtrado para simular un pulso sordo
+    const bufferSize = this.ctx.sampleRate * duration;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * 0.5;
+    }
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    
+    // Filtro pasa-bajos para hacerlo sordo
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 180;
+    filter.Q.value = 2;
+    
+    source.connect(filter);
+    return filter;
+  },
+  
+  // Aumentar volumen al descifrar o recibir precepto
+  swell: function() {
+    if (!this.masterGain) return;
+    const now = this.ctx.currentTime;
+    this.masterGain.gain.cancelScheduledValues(now);
+    this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
+    this.masterGain.gain.linearRampToValueAtTime(0.08, now + 1);
+    this.masterGain.gain.linearRampToValueAtTime(0.035, now + 4);
+  }
+};
+
+// Iniciar el sonido ambiental con el primer click del usuario
+const startAmbient = function() {
+  AmbientSound.init();
+  document.removeEventListener('click', startAmbient);
+  document.removeEventListener('touchstart', startAmbient);
+};
+document.addEventListener('click', startAmbient);
+document.addEventListener('touchstart', startAmbient);
+
+
+
+
+
+/* ============================================== */
+/* EASTER EGG: LOGO CLICK — 5 clicks → page glitch */
+/* ============================================== */
+document.getElementById('logo-emblem').addEventListener('click', function() {
+  logoClickCount++;
+  // Feedback visual en cada click
+  this.style.filter = 'brightness(1.5) drop-shadow(0 0 30px rgba(78, 205, 196, 0.5))';
+  setTimeout(() => { this.style.filter = ''; }, 200);
+  
+  // Mostrar contador en el easter-egg-area
+  const area = document.getElementById('easter-egg-area');
+  if (logoClickCount < 5) {
+    const dots = '◈'.repeat(logoClickCount) + '◇'.repeat(5 - logoClickCount);
+    area.innerHTML = `SIGILOS: ${dots}`;
+    area.classList.add('visible');
+    setTimeout(() => { area.classList.remove('visible'); }, 800);
+  }
+  
+  if (logoClickCount >= 5) {
+    logoClickCount = 0;
+    area.classList.remove('visible');
+    triggerStatic();
+    setTimeout(() => triggerStatic(), 200);
+    playIndexAudio();
+    // Agregar glitch a toda la página por 1.5s
+    document.documentElement.classList.add('page-glitch-active');
+    document.documentElement.style.overflow = 'hidden';
+    setTimeout(() => {
+      document.documentElement.classList.remove('page-glitch-active');
+      document.documentElement.style.overflow = '';
+    }, 1500);
+  }
+});
+
+/* ============================================== */
+/* QUOTE ROTATION                                 */
+/* ============================================== */
+setInterval(() => {
+  quoteIndex = (quoteIndex + 1) % indexQuotes.length;
+  document.getElementById('header-quote').textContent = indexQuotes[quoteIndex];
+}, 15000);
+
+/* ============================================== */
+/* EASTER EGG: SHOW OVERLAY MESSAGE               */
+/* ============================================== */
+function showEggMessage(html, duration) {
+  const eggArea = document.getElementById('easter-egg-area');
+  if (!eggArea) return;
+  eggArea.innerHTML = html;
+  // Force reflow before adding class to ensure transition works
+  void eggArea.offsetWidth;
+  eggArea.classList.add('visible');
+  setTimeout(() => {
+    eggArea.classList.remove('visible');
+    setTimeout(() => { eggArea.innerHTML = ''; }, 400);
+  }, duration || 10000);
+}
+
+// Maxwell — permanent page corruption
+let corruptionInterval = null;
+
+function playMaxwellAudio() {
+  const container = document.getElementById('audio-container');
+  container.innerHTML = '<div id="youtube-maxwell"></div>';
+  
+  // Load YouTube IFrame API if not yet loaded
+  if (!window._ytApiLoaded) {
+    window._ytApiLoaded = true;
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.body.appendChild(tag);
+  }
+  
+  // Store callback globally
+  window._maxwellPlay = function() {
+    const player = new YT.Player('youtube-maxwell', {
+      height: '1', width: '1',
+      videoId: 'HvW1FuzKISo',
+      playerVars: {
+        autoplay: 1, controls: 0,
+        modestbranding: 1, rel: 0,
+        iv_load_policy: 3
+      },
+      events: {
+        onReady: function(e) {
+          e.target.setVolume(8);
+          e.target.setPlaybackRate(0.7);
+          e.target.playVideo();
+        }
+      }
+    });
+  };
+  
+  if (window.YT && window.YT.Player) {
+    window._maxwellPlay();
+  } else {
+    window.onYouTubeIframeAPIReady = window._maxwellPlay;
+  }
+}
+
+function triggerMaxwell() {
+  // Phase 1: Intense shaking + static for 2.5s
+  document.documentElement.classList.add('maxwell-shake-active');
+  triggerStatic();
+  setTimeout(() => { triggerStatic(); triggerStatic2(); }, 150);
+  setTimeout(() => triggerStatic(), 350);
+  setTimeout(() => { triggerStatic(); triggerJitter(); }, 600);
+  setTimeout(() => { triggerStatic(); triggerStatic2(); }, 1000);
+  setTimeout(() => { triggerStatic(); }, 1400);
+  setTimeout(() => { triggerStatic2(); triggerJitter(); }, 1800);
+  
+  // Phase 2: Permanent corruption
+  setTimeout(() => {
+    document.documentElement.classList.remove('maxwell-shake-active');
+    
+    // Store original text from all visible text elements
+    const textTargets = document.querySelectorAll(
+      'h1, h2, .mision-titulo, .mision-desc, .mision-id, .sub-header, ' +
+      '.header-quote, .archive-sub, .archive-header h2, .stat-number, ' +
+      '.stat-label, .archive-item, .footer-text, .footer-quote, .tab-btn, ' +
+      '.device-label, .device-status, .receive-btn, .save-archive-btn, ' +
+      '.fulfill-btn, .clear-archive-btn, .decode-btn, .archive-fulfill-btn, ' +
+      '.archive-empty, .item-header, .item-date, .item-status, .item-prescript, ' +
+      '.sys-msg, .sys-msg span, .slip-id, .slip-content, .slip-footer, ' +
+      '.slip-stamp, .nivel-header, .warning-text, .terminal-prompt-label, ' +
+      '.terminal-status-msg, .terminal-header, .archive-section-title, ' +
+      '.secret-lore, .secret-sigil, .kael-lore, .kael-sigil, ' +
+      '.kael-final-msg, .kael-title, .kael-divider'
+    );
+    
+    const originalTexts = new Map();
+    textTargets.forEach(el => {
+      if (el && el.innerText && !originalTexts.has(el)) {
+        originalTexts.set(el, el.innerText);
+      }
+    });
+    
+    const chars = "Â¡!Â¿?0123456789$#@&*+=ï»¿ÃŸÃ˜Ã¦Ã±Ã„Ã–Ãœ";
+    
+    // Continuously scramble all text forever
+    if (corruptionInterval) clearInterval(corruptionInterval);
+    corruptionInterval = setInterval(() => {
+      textTargets.forEach(el => {
+        if (el && originalTexts.has(el)) {
+          const original = originalTexts.get(el);
+          el.innerText = original.split("").map(() => chars[Math.floor(Math.random() * chars.length)]).join("");
+        }
+      });
+    }, 120);
+    
+    // Play Maxwell audio
+    playMaxwellAudio();
+    
+    // Dark overlay — fades in over 6s until everything is dark
+    const overlay = document.createElement('div');
+    overlay.className = 'maxwell-overlay';
+    document.body.appendChild(overlay);
+    
+  }, 2500);
+}
+
+// Kael chicken rain
+function spawnFallingChicken() {
+  const img = document.createElement('img');
+  img.src = 'https://limbuscompany.wiki.gg/images/thumb/Headchicken_a.k.a._Bongy_Idle_Sprite.png/300px-Headchicken_a.k.a._Bongy_Idle_Sprite.png?8a1f86';
+  img.className = 'kael-chicken';
+  img.style.left = (5 + Math.random() * 80) + '%';
+  img.style.width = (50 + Math.random() * 35) + 'px';
+  img.style.height = 'auto';
+  img.style.animationDuration = (3 + Math.random() * 3) + 's';
+  img.style.transform = Math.random() > 0.5 ? 'scaleX(-1)' : 'scaleX(1)';
+  document.body.appendChild(img);
+  setTimeout(() => {
+    if (img.parentNode) img.parentNode.removeChild(img);
+  }, 8000);
+}
+
+function triggerKaelChickenRain() {
+  // Massive initial wave — 30 chickens instantly
+  for (let i = 0; i < 30; i++) {
+    setTimeout(() => spawnFallingChicken(), i * 60 + Math.random() * 80);
+  }
+  // Keep spawning chickens at a fast constant rate — no slow down, no limit
+  const spawnChicken = () => {
+    spawnFallingChicken();
+    setTimeout(spawnChicken, 120 + Math.random() * 130);
+  };
+  setTimeout(spawnChicken, 300);
+  // Also spawn clusters of 3-4 chickens every 1.5s for density
+  const clusterInterval = setInterval(() => {
+    const clusterSize = 3 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < clusterSize; i++) {
+      setTimeout(() => spawnFallingChicken(), i * 50 + Math.random() * 60);
+    }
+  }, 1500);
+  // Stop after 45 seconds
+  setTimeout(() => {
+    clearInterval(clusterInterval);
+  }, 45000);
+}
+
+/* ============================================== */
+/* TERMINAL — password entry                      */
+/* ============================================== */
+function setTerminalStatus(text, className) {
+  const msg = document.getElementById('terminal-status-msg');
+  if (!msg) return;
+  msg.className = 'terminal-status-msg' + (className ? ' ' + className : '');
+  msg.textContent = text || '\u00A0';
+}
+
+function terminalExecute(code) {
+  const input = document.getElementById('terminal-input');
+  if (!code || !code.trim()) return;
+  
+  const cleanCode = code.trim().toLowerCase();
+  
+  // Clear input
+  if (input) input.value = '';
+  
+  // Check each code
+  switch(cleanCode) {
+    case 'jun':
+      setTerminalStatus('◈ ACCESO CONCEDIDO', 'granted');
+      triggerStatic();
+      playIndexAudio();
+      showEggMessage("◈ El Heroe ◈<br>— Ya todo el mundo lo sabe pero<br>No existen heroes en la ciudad —", 10000);
+      break;
+      
+    case 'eric':
+      setTerminalStatus('◈ ACCESO CONCEDIDO', 'granted');
+      triggerStatic();
+      playIndexAudio();
+      showEggMessage("◈ ERIC ◈<br>— Una perforacion sin dolor mientras miras a un Angel<br>Una manera ciertamente poetica de morir —", 10000);
+      break;
+      
+    case 'viyela':
+      const secretBtn = document.getElementById('secret-tab-btn');
+      setTerminalStatus('◈ ACCESO CONCEDIDO — PESTAÑA ??? DESBLOQUEADA', 'secret-msg');
+      triggerStatic();
+      setTimeout(() => triggerStatic(), 300);
+      setTimeout(() => triggerStatic(), 600);
+      playIndexAudio();
+      if (secretBtn && (secretBtn.style.display === 'none' || secretBtn.style.display === '')) {
+        secretBtn.style.display = '';
+      }
+      showEggMessage("◈ VIYELA ◈<br>— La Dama Doliente —<br>◆ Una nueva pestaña se ha revelado ◆", 8000);
+      break;
+      
+    case 'thomas':
+      const thomasBtn = document.getElementById('thomas-tab-btn');
+      setTerminalStatus('◈ ACCESO CONCEDIDO — PESTAÑA ???? DESBLOQUEADA', 'thomas-msg');
+      triggerStatic();
+      setTimeout(() => triggerStatic(), 200);
+      setTimeout(() => triggerStatic(), 400);
+      playIndexAudio();
+      if (thomasBtn && (thomasBtn.style.display === 'none' || thomasBtn.style.display === '')) {
+        thomasBtn.style.display = '';
+      }
+      showEggMessage("◈ THOMAS ◈<br>— Aquel que desafió al Index y ganó —<br>◆ Su historia ha sido revelada ◆", 8000);
+      break;
+      
+    case 'kael':
+      const kaelBtn = document.getElementById('kael-tab-btn');
+      setTerminalStatus('◈ ACCESO CONCEDIDO — PESTAÑA !!!!! DESBLOQUEADA', 'kael-msg');
+      triggerStatic();
+      setTimeout(() => triggerStatic(), 200);
+      setTimeout(() => triggerStatic(), 400);
+      playKaelAudio();
+      if (kaelBtn && (kaelBtn.style.display === 'none' || kaelBtn.style.display === '')) {
+        kaelBtn.style.display = '';
+      }
+      showEggMessage("⚔ KAEL ⚔<br>— El Superviviente al 67 —<br>◆ Su legado resuena en algun lado, nose, preguntale a luxyluck ◆", 10000);
+      triggerKaelChickenRain();
+      break;
+      
+    case 'maxwell':
+      setTerminalStatus('✜ ARCHIVO CORRUPTO — EL SISTEMA HA COLAPSADO ✜', 'denied');
+      triggerMaxwell();
+      break;
+      
+    default:
+      setTerminalStatus('✜ CONTRASEÑA INCORRECTA', 'denied');
+      triggerStatic();
+      break;
+  }
+}
+
+/* ============================================== */
+/* CONSOLE EASTER EGGS                            */
+/* ============================================== */
+console.log('%cEL INDEX // TERMINAL PROXY', 'font-size:20px;font-weight:bold;color:#4ecdc4');
+console.log('%c"No deberías estar aquí."', 'font-size:12px;font-style:italic;color:#a0bacc');
+console.log('%c◆ Los Preceptos lo saben todo ◆', 'font-size:10px;color:#7a3030');
+setTimeout(() => {
+  console.log('%c◆ El telar está girando... ◆', 'color:#4ecdc4');
+}, 3000);
+setTimeout(() => {
+  console.log('%cAbre la pestaña TERMINAL e ingresa una contraseña.', 'color:#a0bacc;font-size:9px;font-style:italic');
+}, 6000);
+
+/* ============================================== */
+/* TAB NAVIGATION                                 */
+/* ============================================== */
+function initTabs() {
+  const tabs = document.querySelectorAll('.tab-btn');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', function() {
+      const target = this.dataset.tab;
+      tabs.forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      this.classList.add('active');
+      this.setAttribute('aria-selected', 'true');
+      document.querySelectorAll('.tab-content').forEach(c => {
+        c.classList.remove('active');
+        c.setAttribute('aria-hidden', 'true');
+      });
+      const targetPanel = document.getElementById('tab-' + target);
+      targetPanel.classList.add('active');
+      targetPanel.setAttribute('aria-hidden', 'false');
+    });
+  });
+}
+
+/* ============================================== */
+/* MISSION BOARD                                  */
+/* ============================================== */
+function generarTablero() {
+  const container = document.getElementById('main-container');
+  for (const [nivel, misiones] of Object.entries(dbMisiones)) {
+    const classNivel = nivel.split(' ')[0];
+    const section = document.createElement('section');
+    section.className = 'nivel-section';
+
+    let rankSymbol = '◈';
+    if (classNivel === 'RUMOR') rankSymbol = '◇';
+    else if (classNivel === 'MITO') rankSymbol = '◆';
+    else if (classNivel === 'LEYENDA') rankSymbol = '◈';
+    else if (classNivel === 'PLAGA') rankSymbol = '⬥';
+    else if (classNivel === 'PESADILLA') rankSymbol = '▲';
+    else if (classNivel === 'ESTRELLA') rankSymbol = '★';
+
+    section.innerHTML = `
+      <div class="nivel-header">
+        <span class="rank-symbol">${rankSymbol}</span>
+        CLASE: ${nivel}
+      </div>
+      <div class="misiones-grid">
+        ${misiones.map((m, i) => `
+          <div class="mision-card card-${classNivel}" id="card-${classNivel}-${i}" onmouseenter="scrambleID(this)">
+            <div class="mision-id">
+              <span class="id-prefix">NODE_ID:</span>
+              <span class="id-val">----</span>
+            </div>
+            <div class="mision-titulo" id="title-${classNivel}-${i}">[ ENCRIPTADO ]</div>
+            <div class="mision-desc" id="desc-${classNivel}-${i}"></div>
+            <div class="recompensa" id="paga-${classNivel}-${i}">
+              <span class="coin-icon">⬟</span>
+              RECOMPENSA: ${m.paga} AHNS
+            </div>
+            <span class="warning-text">⚠ LA PENALIZACION POR INCUMPLIMIENTO SE PAGARA CON MUERTE ⚠</span>
+            <button class="decode-btn" onclick="descifrar('${classNivel}', ${i}, this)">DESCIFRAR PRECEPTO</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(section);
+  }
+}
+
+/* ============================================== */
+/* SCRAMBLE ID                                    */
+/* ============================================== */
+function scrambleID(card) {
+  const idEl = card.querySelector('.id-val');
+  let count = 0;
+  const interval = setInterval(() => {
+    idEl.innerText = String(Math.floor(Math.random() * 8999) + 1000);
+    if (count++ > 8) clearInterval(interval);
+  }, 50);
+}
+
+/* ============================================== */
+/* TYPEWRITER                                     */
+/* ============================================== */
+function typeWriter(elemento, texto, callback) {
+  let i = 0;
+  const interval = setInterval(() => {
+    elemento.innerHTML += texto.charAt(i);
+    i++;
+    if (i >= texto.length) {
+      clearInterval(interval);
+      if (callback) callback();
+    }
+  }, 40);
+}
+
+/* ============================================== */
+/* GLITCH SCRAMBLE — gradually reveals text       */
+/* Used for missions AND gradually for preceptos  */
+/* ============================================== */
+function glitchReveal(element, finalText, callback) {
+  let iterations = 0;
+  const chars = "¡!¿?0123456789$#@&*+=";
+  const interval = setInterval(() => {
+    element.innerText = element.innerText.split("").map(() => chars[Math.floor(Math.random() * chars.length)]).join("");
+    iterations++;
+    if (iterations >= 20) {
+      clearInterval(interval);
+      element.innerText = finalText;
+      if (callback) callback();
+    }
+  }, 60);
+}
+
+/* ============================================== */
+/* DECRYPT MISSION (PRESERVED + ENHANCED)         */
+/* ============================================== */
+function descifrar(nivel, index, btn) {
+  if (isDecrypting) return;
+  isDecrypting = true;
+
+  const currentCard = document.getElementById(`card-${nivel}-${index}`);
+  const allCards = document.querySelectorAll('.mision-card');
+  const allButtons = document.querySelectorAll('.decode-btn');
+  const titleEl = document.getElementById(`title-${nivel}-${index}`);
+  const descEl = document.getElementById(`desc-${nivel}-${index}`);
+  const pagaEl = document.getElementById(`paga-${nivel}-${index}`);
+  const fullNivelKey = Object.keys(dbMisiones).find(k => k.startsWith(nivel));
+  const mData = dbMisiones[fullNivelKey][index];
+
+  playIndexAudio();
+  triggerStatic();
+  AmbientSound.init();
+  AmbientSound.swell();
+
+  allButtons.forEach(b => {
+    b.disabled = true;
+    if (b !== btn) b.innerText = "CUMPLE LA VOLUNTAD DE LA CIUDAD";
+  });
+  btn.innerText = "DESENCRIPTANDO...";
+
+  allCards.forEach(card => {
+    if (card !== currentCard) {
+      // Instead of glitch-shake, lock other cards
+      card.style.opacity = "0.5";
+    }
+  });
+
+  // Glitch reveal title, then typewriter description
+  glitchReveal(titleEl, mData.titulo, () => {
+    titleEl.style.color = "#4ecdc4";
+    // Restore other cards' opacity
+    allCards.forEach(card => {
+      if (card !== currentCard) card.style.opacity = "";
+    });
+    typeWriter(descEl, mData.desc, () => {
+      pagaEl.classList.add('visible');
+      btn.innerText = "CUMPLE LA VOLUNTAD DE LA CIUDAD";
+
+      setTimeout(() => {
+        allButtons.forEach(b => {
+          b.disabled = false;
+          b.innerText = "DESCIFRAR PRECEPTO";
+        });
+        document.getElementById('audio-container').innerHTML = "";
+        isDecrypting = false;
+      }, 300000);
+    });
+  });
+}
+
+/* ============================================== */
+/* PRECEPTO GENERATOR — now with gradual reveal   */
+/* ============================================== */
+function generatePrecepto() {
+  if (!preceptoSaved && currentPrecepto) {
+    if (!confirm("Tienes un precepto sin guardar. ¿Descartarlo y recibir uno nuevo?")) return;
+  }
+
+  const btn = document.getElementById('receive-btn');
+  const slip = document.getElementById('precepto-slip');
+  const content = document.getElementById('slip-content');
+  const slipId = document.getElementById('slip-id');
+  const slipFooter = document.getElementById('slip-footer');
+  const status = document.getElementById('device-status');
+  const saveBtn = document.getElementById('save-archive-btn');
+
+  btn.disabled = true;
+  btn.innerText = "RECIBIENDO...";
+  slip.classList.remove('visible');
+  slipId.innerText = "PRECEPTO // ----";
+  content.innerText = "";
+  slipFooter.innerText = "";
+  slip.querySelector('.slip-stamp').textContent = '★ SELLO DEL INDEX ★';
+  slip.querySelector('.slip-stamp').style.color = '';
+  slip.querySelector('.slip-stamp').style.borderColor = '';
+  saveBtn.classList.remove('saved');
+  saveBtn.innerText = "◈ GUARDAR EN ARCHIVO";
+
+  playIndexAudio();
+  triggerStatic();
+  AmbientSound.init();
+  AmbientSound.swell();
+
+  status.innerText = "// RECIBIENDO TRANSMISIÓN //";
+  status.style.color = "#7a3030";
+  let dots = 0;
+  const dotInterval = setInterval(() => {
+    dots = (dots + 1) % 4;
+    status.innerText = "// RECIBIENDO TRANSMISIÓN" + ".".repeat(dots) + " //";
+  }, 300);
+
+  setTimeout(() => {
+    clearInterval(dotInterval);
+
+    const template = preceptoTemplates[Math.floor(Math.random() * preceptoTemplates.length)];
+    const preceptoNumber = String(Math.floor(Math.random() * 8999) + 1000);
+    const day = Math.floor(Math.random() * 28) + 1;
+    const hour = Math.floor(Math.random() * 12) + 1;
+    const min = Math.floor(Math.random() * 60);
+    const ampm = Math.random() > 0.5 ? 'AM' : 'PM';
+
+    const preceptoText = `${template.action} ${template.target}, ${template.condition} — el día ${day} a las ${hour}:${String(min).padStart(2, '0')} ${ampm}.`;
+
+    currentPrecepto = {
+      id: preceptoNumber,
+      text: preceptoText,
+      date: new Date().toISOString(),
+      status: 'pending'
+    };
+
+    // Hide fulfill button when receiving new precept
+    document.getElementById('fulfill-btn').style.display = 'none';
+    document.getElementById('fulfill-btn').classList.remove('fulfilled');
+    document.getElementById('fulfill-btn').innerText = '✓ CUMPLIR PRECEPTO';
+
+    // Show the slip first
+    slip.classList.add('visible');
+    slipFooter.innerText = `Transmitido desde el Telar // Sello del Index`;
+
+    // Gradually reveal: first the ID glitches
+    glitchReveal(slipId, `PRECEPTO // ${preceptoNumber}`, () => {
+      // Then the content glitches in gradually
+      let revealed = "";
+      let ci = 0;
+      const chars = "¡!¿?0123456789$#@&*+=";
+      const typeInterval = setInterval(() => {
+        ci++;
+        // Show a mix of scrambled and revealed characters
+        let line = "";
+        for (let j = 0; j < Math.min(ci, preceptoText.length); j++) {
+          if (j < ci - 3) {
+            line += preceptoText[j];
+          } else {
+            line += chars[Math.floor(Math.random() * chars.length)];
+          }
+        }
+        content.innerText = line;
+        if (ci >= preceptoText.length + 3) {
+          clearInterval(typeInterval);
+          // Final reveal
+          content.innerText = preceptoText;
+          content.style.color = "#4ecdc4";
+          setTimeout(() => { content.style.color = ""; }, 500);
+
+          status.innerText = "// PRECEPTO RECIBIDO //";
+          status.style.color = "#4ecdc4";
+          btn.innerText = "— RECIBIR OTRO —";
+          btn.disabled = false;
+          saveBtn.style.display = "inline-block";
+          document.getElementById('fulfill-btn').style.display = 'inline-block';
+          preceptoSaved = false;
+        }
+      }, 25);
+    });
+  }, 2000 + Math.random() * 1500);
+}
+
+/* ============================================== */
+/* ARCHIVE                                        */
+/* ============================================== */
+function getArchive() {
+  try { return JSON.parse(localStorage.getItem('index-precepto-archive')) || []; }
+  catch { return []; }
+}
+function saveArchive(archive) {
+  localStorage.setItem('index-precepto-archive', JSON.stringify(archive));
+}
+
+function fulfillPrecepto() {
+  if (!currentPrecepto) return;
+
+  const btn = document.getElementById('fulfill-btn');
+  const slip = document.getElementById('precepto-slip');
+  const stamp = slip.querySelector('.slip-stamp');
+  const status = document.getElementById('device-status');
+
+  // Mark current precepto as fulfilled
+  currentPrecepto.status = 'fulfilled';
+
+  // If already saved in archive, update it there too
+  const archive = getArchive();
+  const savedIdx = archive.findIndex(a => a.id === currentPrecepto.id && a.text === currentPrecepto.text);
+  if (savedIdx !== -1) {
+    archive[savedIdx].status = 'fulfilled';
+    saveArchive(archive);
+    renderArchive();
+  }
+
+  // Visual feedback
+  btn.classList.add('fulfilled');
+  btn.innerText = '✓ CUMPLIDO';
+  status.innerText = '// PRECEPTO CUMPLIDO //';
+  status.style.color = '#4ecdc4';
+  stamp.textContent = '★ SELLO DEL INDEX — CUMPLIDO ★';
+  stamp.style.color = '#4ecdc4';
+  stamp.style.borderColor = 'rgba(78, 205, 196, 0.5)';
+  triggerStatic();
+  AmbientSound.init();
+  AmbientSound.swell();
+
+  // Flash the slip border
+  slip.style.transition = 'border-color 0.3s';
+  slip.style.borderColor = 'rgba(78, 205, 196, 0.3)';
+  setTimeout(() => { slip.style.borderColor = ''; }, 2000);
+}
+
+function saveToArchive() {
+  if (!currentPrecepto) return;
+  const archive = getArchive();
+  archive.unshift({ ...currentPrecepto, savedAt: new Date().toISOString() });
+  saveArchive(archive);
+  document.getElementById('save-archive-btn').classList.add('saved');
+  document.getElementById('save-archive-btn').innerText = "✓ GUARDADO EN ARCHIVO";
+  preceptoSaved = true;
+  renderArchive();
+}
+
+function renderArchive() {
+  const archive = getArchive();
+  const list = document.getElementById('archive-list');
+  const totalEl = document.getElementById('arch-total');
+  const fulfilledEl = document.getElementById('arch-fulfilled');
+  const pendingEl = document.getElementById('arch-pending');
+
+  const fulfilled = archive.filter(a => a.status === 'fulfilled').length;
+  const pending = archive.filter(a => a.status === 'pending').length;
+  totalEl.innerText = archive.length;
+  fulfilledEl.innerText = fulfilled;
+  pendingEl.innerText = pending;
+
+  if (archive.length === 0) {
+    list.innerHTML = `<div class="archive-empty"><div class="archive-empty-icon">◈</div><div>Aún no se han recibido preceptos.</div><div style="margin-top:10px;font-size:9px;opacity:0.5;">Recibe uno desde la pestaña Precepto.</div></div>`;
+    return;
+  }
+
+  list.innerHTML = archive.map((item, idx) => {
+    const date = new Date(item.savedAt || item.date);
+    const dateStr = date.toLocaleDateString('es-ES', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const sc = item.status === 'fulfilled' ? 'fulfilled' : 'pending';
+    const st = item.status === 'fulfilled' ? 'Cumplido' : 'Pendiente';
+    const fulfillBtn = item.status === 'pending'
+      ? `<button class="archive-fulfill-btn" data-archive-idx="${idx}">✓ Cumplir</button>`
+      : '';
+    return `<div class="archive-item corner-frame" style="animation-delay:${idx*0.05}s">
+      <div class="item-header">
+        <span class="item-date">PRECEPTO #${item.id} // ${dateStr}</span>
+        <span class="item-status ${sc}">${st}</span>
+      </div>
+      <div class="item-prescript">${item.text}</div>
+      <div class="archive-item-actions">${fulfillBtn}</div>
+    </div>`;
+  }).join('');
+}
+
+function clearArchive() {
+  if (confirm("¿Estás seguro? Esta acción eliminará todos los preceptos del archivo. ¿Acaso desobedecerás la voluntad de los Preceptos?")) {
+    localStorage.removeItem('index-precepto-archive');
+    renderArchive();
+    document.getElementById('save-archive-btn').classList.remove('saved');
+    document.getElementById('save-archive-btn').innerText = "◈ GUARDAR EN ARCHIVO";
+  }
+}
+
+/* ============================================== */
+/* INIT                                           */
+/* ============================================== */
+function init() {
+  ParticleSystem.init();
+  initTabs();
+  generarTablero();
+  renderArchive();
+
+  document.getElementById('receive-btn').addEventListener('click', generatePrecepto);
+  document.getElementById('save-archive-btn').addEventListener('click', saveToArchive);
+  document.getElementById('fulfill-btn').addEventListener('click', fulfillPrecepto);
+  document.getElementById('clear-archive-btn').addEventListener('click', clearArchive);
+
+  // Terminal event listeners
+  const terminalInput = document.getElementById('terminal-input');
+  const terminalSubmit = document.getElementById('terminal-submit-btn');
+  if (terminalInput) {
+    terminalInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        terminalExecute(this.value);
+      }
+    });
+  }
+  if (terminalSubmit) {
+    terminalSubmit.addEventListener('click', function() {
+      if (terminalInput) terminalExecute(terminalInput.value);
+    });
+  }
+
+  // Event delegation for archive fulfill buttons (dynamic content)
+  document.getElementById('archive-list').addEventListener('click', function(e) {
+    const btn = e.target.closest('.archive-fulfill-btn');
+    if (!btn || btn.classList.contains('fulfilled')) return;
+    const idx = parseInt(btn.dataset.archiveIdx);
+    const archive = getArchive();
+    if (idx >= 0 && idx < archive.length) {
+      archive[idx].status = 'fulfilled';
+      saveArchive(archive);
+      renderArchive();
+      triggerStatic();
+      // If this matches currentPrecepto, update the device too
+      if (currentPrecepto && archive[idx].id === currentPrecepto.id && archive[idx].text === currentPrecepto.text) {
+        currentPrecepto.status = 'fulfilled';
+        document.getElementById('fulfill-btn').classList.add('fulfilled');
+        document.getElementById('fulfill-btn').innerText = '✓ CUMPLIDO';
+        document.getElementById('device-status').innerText = '// PRECEPTO CUMPLIDO //';
+        document.getElementById('device-status').style.color = '#4ecdc4';
+      }
+    }
+  });
+}
+
+window.onload = init;
+</script>
 </body>
 </html>
-
-
